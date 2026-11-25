@@ -154,7 +154,11 @@ export function useReorder(c: Collection) {
       const previous = qc.getQueryData<{ id: number }[]>(key);
       if (previous) {
         const byId = new Map(previous.map((i) => [i.id, i]));
-        const ordered = ids.map((id) => byId.get(id)).filter((i): i is { id: number } => !!i);
+        // Keep `sortOrder` in step with the new position so lists sorted by it show the new order.
+        const ordered = ids
+          .map((id) => byId.get(id))
+          .filter((i): i is { id: number } => !!i)
+          .map((i, n) => ("sortOrder" in i ? { ...i, sortOrder: n } : i));
         const rest = previous.filter((i) => !ids.includes(i.id));
         qc.setQueryData(key, [...ordered, ...rest]);
       }
