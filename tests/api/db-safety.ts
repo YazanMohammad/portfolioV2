@@ -6,7 +6,12 @@ const refused = () => new Error("Refusing unsafe test database configuration.");
 function identity(raw: string): string {
   try {
     if (raw !== raw.trim() || /[\\\s]/.test(raw)) throw refused();
+    // Only a plain ASCII DNS authority and the PostgreSQL port are supported.
+    const authority = raw.match(/^postgres(?:ql)?:\/\/(?:[^@/?#]+@)?([^/?#]+)\//)?.[1];
+    if (!authority || !/^[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*(?::5432)?$/.test(authority)) throw refused();
     const url = new URL(raw);
+    const driverUrl = new URL(raw.replace(/^postgres(?:ql)?:/, "http:"));
+    if (driverUrl.hostname.toLowerCase() !== url.hostname.toLowerCase() || driverUrl.port !== url.port || driverUrl.pathname !== url.pathname) throw refused();
     if (!["postgres:", "postgresql:"].includes(url.protocol) || !url.hostname || url.hash) throw refused();
     for (const [key] of url.searchParams) {
       if (!["sslmode", "channel_binding", "connect_timeout", "application_name"].includes(key)) throw refused();

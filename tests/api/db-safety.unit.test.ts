@@ -10,7 +10,7 @@ it.each([prod, prod + "?sslmode=require", prod.replace("user:pass", "other:secre
   expect(() => prepareTestDatabase(env)).toThrow();
   expect(env.DATABASE_URL).toBe(prod);
 });
-it.each(["not-a-url", "https://host/db", "postgres://host", "postgres://host/a/b", "postgres://host/%ZZ", "postgres://host/db?host=other", "postgres://host/db#fragment", "postgres://host/db//"]) ("rejects malformed or ambiguous target %s", (url) => {
+it.each(["not-a-url", "https://host/db", "postgres://host", "postgres://host/a/b", "postgres://host/%ZZ", "postgres://host/db?host=other", "postgres://host/db#fragment", "postgres://host/db//", "postgres://%68ost/db", "postgres://host:80/db", "postgres://host:443/db", "postgres://host:05432/db", "postgres://host:1234/db", "postgres://höst/db", "postgres://host./db", "postgres://host:0/db"]) ("rejects malformed or ambiguous target %s", (url) => {
   expect(() => prepareTestDatabase({ DATABASE_URL: prod, DATABASE_URL_TEST: url })).toThrow();
   expect(() => prepareTestDatabase({ DATABASE_URL: url, DATABASE_URL_TEST: test })).toThrow();
 });

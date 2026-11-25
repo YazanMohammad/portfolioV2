@@ -2,7 +2,7 @@ import type { Context } from "@netlify/functions";
 import { sql } from "drizzle-orm";
 import { vi } from "vitest";
 import { assertSafeReset } from "./db-safety";
-import { db } from "../../db/client";
+import { db, assertDatabaseBinding } from "../../db/client";
 import { education, experience, profile, projects, skills } from "../../db/schema";
 import { cookieName, createSession } from "../../server/sessions";
 
@@ -32,6 +32,7 @@ export async function call(handler: Handler, options: {
 
 export async function resetDb(): Promise<void> {
   assertSafeReset(process.env);
+  assertDatabaseBinding(process.env.DATABASE_URL_TEST!);
   await db.execute(sql`TRUNCATE TABLE profile, projects, experience, education, skills, messages,
     login_attempts, admin_sessions, site_state RESTART IDENTITY CASCADE`);
   blobStore.clear();
