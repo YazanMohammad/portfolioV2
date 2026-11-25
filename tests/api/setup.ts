@@ -1,15 +1,13 @@
 import { expect, vi } from "vitest";
 import { loadRootEnv } from "../../db/load-env";
+import { prepareTestDatabase } from "./db-safety";
 
 const testPath = expect.getState().testPath?.replaceAll("\\", "/") ?? "";
 if (testPath.includes("/tests/api/") && !testPath.endsWith(".unit.test.ts")) {
   loadRootEnv();
   const testUrl = process.env.DATABASE_URL_TEST;
   if (testUrl) {
-    if (testUrl === process.env.DATABASE_URL) {
-      throw new Error("DATABASE_URL_TEST must differ from DATABASE_URL.");
-    }
-    process.env.DATABASE_URL = testUrl;
+    prepareTestDatabase(process.env);
     process.env.SITE_ORIGIN = "https://site.test";
     process.env.SESSION_SECRET = Buffer.alloc(32, 7).toString("base64");
     const { TEST_PASSWORD, blobStore, purgeSpy } = await import("./helpers");

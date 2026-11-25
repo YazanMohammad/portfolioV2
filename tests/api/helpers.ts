@@ -1,6 +1,7 @@
 import type { Context } from "@netlify/functions";
 import { sql } from "drizzle-orm";
 import { vi } from "vitest";
+import { assertSafeReset } from "./db-safety";
 import { db } from "../../db/client";
 import { education, experience, profile, projects, skills } from "../../db/schema";
 import { cookieName, createSession } from "../../server/sessions";
@@ -30,9 +31,7 @@ export async function call(handler: Handler, options: {
 }
 
 export async function resetDb(): Promise<void> {
-  if (!process.env.DATABASE_URL_TEST || process.env.DATABASE_URL !== process.env.DATABASE_URL_TEST) {
-    throw new Error("Refusing to reset a non-test database.");
-  }
+  assertSafeReset(process.env);
   await db.execute(sql`TRUNCATE TABLE profile, projects, experience, education, skills, messages,
     login_attempts, admin_sessions, site_state RESTART IDENTITY CASCADE`);
   blobStore.clear();
