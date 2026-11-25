@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { PublicContent } from "@shared/index";
 import { TimelineSection } from "./TimelineSection";
@@ -11,11 +11,11 @@ const edu = (o: Partial<Edu> = {}): Edu => ({ id: 1, degree: "B.S. Computer Scie
 describe("TimelineSection", () => {
   it("shows a role with unknown company and dates as just the position", () => {
     const { container } = render(<TimelineSection experience={[exp()]} education={[]} />);
-    expect(screen.getByText("AI Engineer")).toBeInTheDocument();
-    const t = container.textContent ?? "";
-    expect(t).not.toMatch(/ at /);
-    expect(t).not.toMatch(/[–—-]/);
-    expect(t).not.toMatch(/null|undefined|Since|Until/);
+    const row = container.querySelector(".rows > li")!;
+    expect(row.textContent).toBe("AI Engineer");
+    expect(row.querySelector(".rows__value")).toBeNull();
+    expect(row.querySelector(".timeline__meta")).toBeNull();
+    expect(within(row as HTMLElement).queryByRole("list")).toBeNull();
   });
   it("shows company, range and bullets", () => {
     render(<TimelineSection experience={[exp({ position: "Intern", company: "Xocialive", startDate: "2024-09", endDate: "2025-01", current: false, bullets: ["One", "Two"] })]} education={[]} />);
@@ -24,15 +24,27 @@ describe("TimelineSection", () => {
     expect(screen.getAllByRole("listitem").map((l) => l.textContent)).toEqual(expect.arrayContaining(["One", "Two"]));
   });
   it("keeps API order", () => {
-    render(<TimelineSection experience={[exp({ id: 1, position: "First" }), exp({ id: 2, position: "Second" })]} education={[]} />);
-    const text = document.body.textContent ?? "";
-    expect(text.indexOf("First")).toBeLessThan(text.indexOf("Second"));
+    const { container } = render(<TimelineSection experience={[
+      exp({ id: 1, position: "First", current: false, startDate: "2022-01", endDate: "2023-01", sortOrder: 20 }),
+      exp({ id: 2, position: "Second", current: true, startDate: "2026-01", sortOrder: 0 }),
+      exp({ id: 3, position: "Third", current: false, startDate: "2020-01", endDate: "2021-01", sortOrder: 10 }),
+    ]} education={[
+      edu({ id: 1, degree: "First degree", startDate: "2022-01", endDate: "2023-01", sortOrder: 20 }),
+      edu({ id: 2, degree: "Second degree", startDate: "2026-01", endDate: "2026-06", sortOrder: 0 }),
+      edu({ id: 3, degree: "Third degree", startDate: "2020-01", endDate: "2021-01", sortOrder: 10 }),
+    ]} />);
+    const lists = container.querySelectorAll(".rows");
+    expect([...lists[0].querySelectorAll(":scope > li > .rows__name")].map((e) => e.textContent)).toEqual(["First", "Second", "Third"]);
+    expect([...lists[1].querySelectorAll(":scope > li > .rows__name")].map((e) => e.textContent)).toEqual(["First degree", "Second degree", "Third degree"]);
   });
   it("education without description and location shows degree and school only", () => {
     const { container } = render(<TimelineSection experience={[]} education={[edu()]} />);
-    expect(container.textContent).toContain("B.S. Computer Science");
-    expect(container.textContent).toContain("Zarqa University");
-    expect(container.textContent).not.toMatch(/null|undefined/);
+    const row = container.querySelector(".rows > li")!;
+    expect(row.textContent).toBe("B.S. Computer ScienceZarqa University");
+    expect(row.querySelector(".rows__value")).toBeNull();
+    expect(row.querySelectorAll(".timeline__meta > span")).toHaveLength(1);
+    expect(row.querySelector(".timeline__meta")?.textContent).toBe("Zarqa University");
+    expect(row.querySelector(":scope > p:not(.timeline__meta), ul")).toBeNull();
   });
   it("renders nothing when empty; heading and group with only education", () => {
     const empty = render(<TimelineSection experience={[]} education={[]} />);
