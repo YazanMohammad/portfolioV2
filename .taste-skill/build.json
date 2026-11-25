@@ -1,0 +1,11 @@
+{
+ "page": null,
+ "url": "http://localhost:5180/",
+ "root": null,
+ "kind": "software",
+ "category": "software and AI engineer portfolio",
+ "primary": "See my work",
+ "rounds": 3,
+ "start": "2026-11-25T15:54:17.391Z",
+ "by": "gate.mjs --start"
+}

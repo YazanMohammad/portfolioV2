@@ -57,3 +57,10 @@ Thumbs.db
 shots/
 playwright-report/
 test-results/
+
+# taste-skill kit: full local copy for the design scripts; only files the page uses are committed (public-site Task 13 un-ignores them)
+/public/assets/
+
+# taste-skill run state (gate), not source
+/.taste-skill/gate.json
+/.taste-skill/gate/

@@ -1,17 +1,19 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Switch, Route } from "wouter";
+import Home from "@/pages/site/Home";
+import NotFound from "@/pages/site/NotFound";
+import Project from "@/pages/site/Project";
 
-function Placeholder() {
-  return (
-    <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", fontFamily: "system-ui, sans-serif" }}>
-      <h1>Site is being rebuilt</h1>
-    </main>
-  );
-}
+const queryClient = new QueryClient();
 
 export default function App() {
   return (
-    <Switch>
-      <Route path="/" component={Placeholder} />
-    </Switch>
+    <QueryClientProvider client={queryClient}>
+      <Switch>
+        <Route path="/" component={Home} />
+        <Route path="/projects/:slug" component={Project} />
+        <Route><NotFound /></Route>
+      </Switch>
+    </QueryClientProvider>
   );
 }
