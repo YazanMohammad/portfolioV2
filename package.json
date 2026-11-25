@@ -8,6 +8,7 @@
     "dev": "netlify dev",
     "dev:web": "vite",
     "test": "vitest run",
+    "e2e": "playwright test",
     "test:api": "vitest run --project node tests/api",
     "test:db": "node tests/api/test-db.mjs",
     "build": "tsc --noEmit && vite build",
@@ -76,10 +77,14 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/typography": "^0.5.15",
     "@tailwindcss/vite": "^4.1.14",
     "@testing-library/dom": "^10.4.2",
-    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.13",
     "@types/node": "^25.3.3",

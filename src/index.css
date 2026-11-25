@@ -251,20 +251,8 @@ html {
   font-family: 'Instrument Sans', sans-serif;
 }
 
-.glow-primary {
-  box-shadow: 0 0 20px hsla(174, 72%, 50%, 0.25), 0 0 40px hsla(174, 72%, 50%, 0.1);
-}
 
-.glow-accent {
-  box-shadow: 0 0 20px hsla(258, 88%, 72%, 0.25), 0 0 40px hsla(258, 88%, 72%, 0.1);
-}
 
-.text-gradient-primary {
-  background: linear-gradient(135deg, hsl(174, 72%, 55%) 0%, hsl(258, 88%, 75%) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
 
 .bg-grid {
   background-image: 

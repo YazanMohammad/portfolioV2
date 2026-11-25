@@ -1,0 +1,62 @@
+import { useEffect, useRef } from "react";
+import { Button } from "@/components/ui/button";
+import { useSaveShortcut, useUnsavedGuard } from "@/lib/admin/unsaved";
+
+type Props = {
+  formId: string;
+  dirty: boolean;
+  saving: boolean;
+  formError: string | null;
+  onSave: () => void | Promise<unknown>;
+  onDiscard: () => void;
+};
+
+export function SaveBar({ formId, dirty, saving, formError, onSave, onDiscard }: Props) {
+  // Set synchronously so a second click or key repeat is ignored before React re-renders.
+  const busy = useRef(false);
+  const savingNow = useRef(saving);
+  savingNow.current = saving;
+
+  useEffect(() => {
+    if (!saving) busy.current = false;
+  }, [saving]);
+
+  const save = () => {
+    if (busy.current || savingNow.current || !dirty) return;
+    busy.current = true;
+    const result = onSave();
+    if (result && typeof (result as Promise<unknown>).then === "function") {
+      const release = () => {
+        if (!savingNow.current) busy.current = false;
+      };
+      void (result as Promise<unknown>).then(release, release);
+    } else {
+      // Void onSave: release on the next tick unless the caller flipped `saving`.
+      setTimeout(() => {
+        if (!savingNow.current) busy.current = false;
+      }, 0);
+    }
+  };
+
+  useUnsavedGuard(formId, dirty);
+  useSaveShortcut(save, dirty && !saving);
+
+  return (
+    <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t border-border bg-card px-4 py-3">
+      <Button type="button" onClick={save} disabled={!dirty || saving}>
+        {saving ? "Saving…" : "Save"}
+      </Button>
+      {dirty && (
+        <Button type="button" variant="ghost" onClick={onDiscard} disabled={saving}>
+          Discard changes
+        </Button>
+      )}
+      {dirty && <span className="text-sm text-muted-foreground">Unsaved changes</span>}
+      {formError && (
+        <p role="alert" className="text-sm text-destructive">
+          {formError}
+        </p>
+      )}
+    </div>
+  );
+}
