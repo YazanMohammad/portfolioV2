@@ -30,20 +30,16 @@ it.each([{ name: "" }, { email: "bad" }, { photoAlt: null }, { cvKey: "bad" }, {
  const response = await handler(req("PUT", { ...input, ...patch }), ctx); expect(response.status).toBe(400); expect((await response.json()).error.fields).toBeTruthy(); expect(mocks.update).not.toHaveBeenCalled(); expect(mocks.touch).not.toHaveBeenCalled(); expect(mocks.remove).not.toHaveBeenCalled();
 });
 it("PUT rejects a partial replacement", async () => { expect((await handler(req("PUT", { name: "Only" }), ctx)).status).toBe(400); expect(mocks.touch).not.toHaveBeenCalled(); });
-it("replacing or clearing old files deletes only differing unreferenced keys after persistence", async () => {
- await handler(req("PUT", { ...input, cvKey: key("c"), photoKey: null, photoAlt: null }), ctx);
- expect(mocks.remove.mock.calls).toEqual([[input.cvKey], [input.photoKey]]); expect(mocks.touch.mock.invocationCallOrder[0]).toBeLessThan(mocks.remove.mock.invocationCallOrder[0]); expect(mocks.remove.mock.invocationCallOrder[1]).toBeLessThan(mocks.purge.mock.invocationCallOrder[0]);
+it("profile save never deletes the old cv or photo file", async () => {
+ const response = await handler(req("PUT", { ...input, cvKey: key("c"), photoKey: null, photoAlt: null }), ctx);
+ expect(response.status).toBe(200); expect(mocks.remove).not.toHaveBeenCalled(); expect(mocks.projects).not.toHaveBeenCalled(); expect(mocks.purge).toHaveBeenCalledOnce();
 });
-it("does not delete an old photo still referenced by a hidden project", async () => {
- mocks.projects.mockResolvedValue([{ imageKey: input.photoKey }]); await handler(req("PUT", { ...input, photoKey: null, photoAlt: null }), ctx); expect(mocks.remove).not.toHaveBeenCalled();
-});
-it("does not delete a file still referenced by the persisted profile", async () => {
- mocks.get.mockResolvedValueOnce(old).mockResolvedValue(old); await handler(req("PUT", { ...input, photoKey: null, photoAlt: null }), ctx); expect(mocks.remove).not.toHaveBeenCalled();
-});
-it("reference lookup failure keeps old blobs and still purges persisted content", async () => {
- vi.spyOn(console, "error").mockImplementation(() => {}); mocks.projects.mockRejectedValueOnce(new Error("private"));
- const response = await handler(req("PUT", { ...input, photoKey: null, photoAlt: null }), ctx);
- expect(response.status).toBe(200); expect(mocks.remove).not.toHaveBeenCalled(); expect(mocks.purge).toHaveBeenCalledOnce();
+it("two overlapping saves never delete the current key's file", async () => {
+ let release!: () => void; const gate = new Promise<void>(resolve => { release = resolve; });
+ mocks.touch.mockImplementationOnce(async () => { await gate; });
+ const a = handler(req("PUT", { ...input, cvKey: null }), ctx); const b = await handler(req("PUT", { ...input, name: "Other" }), ctx);
+ release(); const first = await a;
+ expect(first.status).toBe(200); expect(b.status).toBe(200); expect(mocks.set.mock.lastCall?.[0].cvKey).toBe(input.cvKey); expect(mocks.remove).not.toHaveBeenCalled();
 });
 it("failed persistence never deletes old files or purges", async () => {
  vi.spyOn(console, "error").mockImplementation(() => {}); mocks.touch.mockRejectedValueOnce(new Error("internal")); const response = await handler(req("PUT", { ...input, cvKey: key("c") }), ctx); expect(response.status).toBe(500); expect(await response.text()).not.toContain("internal"); expect(mocks.remove).not.toHaveBeenCalled(); expect(mocks.purge).not.toHaveBeenCalled();
