@@ -45,7 +45,7 @@ export function siteHead(options: { fallbackPath: string; siteOrigin?: string })
           .replace(/%SITE_HEADLINE%/g, () => escapeHtml(profile.headline))
           .replace(/%SITE_INTRO%/g, () => escapeHtml(profile.intro))
           .replace(/%SITE_HEROHEADING%/g, () => escapeHtml(siteCopy.hero.heading))
-          .replace(/%SITE_SKIP%/g, () => "Skip to content");
+          .replace(/%SITE_SKIP%/g, () => escapeHtml(siteCopy.skipLink));
       },
     },
   };

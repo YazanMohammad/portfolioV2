@@ -11,6 +11,9 @@ export const PROFILE_ABOUT = [
 ].join("\n\n");
 
 export const siteCopy = {
+  skipLink: "Skip to content",
+  menuLabel: "Menu",
+  mainNavLabel: "Main",
   nav: {
     work: "Work",
     experience: "Experience",
@@ -23,6 +26,7 @@ export const siteCopy = {
     primary: "See my work",
     secondary: "Download CV",
     emailLabel: "Email me",
+    stageTitle: "Projects",
   },
   work: {
     heading: "Selected work",
@@ -67,5 +71,5 @@ export const siteCopy = {
     line: "This address does not lead anywhere. The work is on the home page.",
     action: "See my work",
   },
-  footer: { rights: "Yazan Mohammad. All rights reserved." },
+  footer: { rights: "Yazan Mohammad. All rights reserved.", sections: "On this page", elsewhere: "Elsewhere", github: "GitHub", linkedin: "LinkedIn", email: "Email" },
 };

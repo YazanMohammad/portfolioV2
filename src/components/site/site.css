@@ -1,0 +1,21 @@
+/* Page CSS for the public site: only what the kit has no class for. Kit tokens only, no new colours. */
+
+/* PhotoSlot monogram tile */
+.photo-slot:not(.frame--photo) { display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); }
+.photo-slot__mono { font: var(--display-weight, 500) clamp(48px, 9vw, 96px)/1 var(--font-display); letter-spacing: var(--display-tracking); color: var(--accent); }
+
+/* Hero stage: the project list as a window (real content from the API, never a drawn fake) */
+.hero-win { background: var(--surface); color: var(--ink); border-radius: var(--r-md, 0); overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 24px 60px -28px rgb(0 0 0 / .6); text-align: left; }
+.hero-win__bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-bottom: 1px solid var(--line); font: 400 var(--t-small, 13px)/1 var(--font-mono); color: var(--muted); }
+.hero-win__dots { display: flex; gap: 6px; }
+.hero-win__dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-strong, var(--line)); }
+.hero-win__list { list-style: none; margin: 0; padding: 0 var(--ly-cut-room, 0) 0 0; }
+.hero-win__row { display: grid; gap: 6px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.hero-win__row b { font-weight: 500; color: var(--ink); }
+.hero-win__row span { color: var(--muted); font-size: var(--t-small, 13px); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.hero-win__row .hero-win__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.hero-win__chips i { font: 400 12px/1 var(--font-mono); font-style: normal; padding: 5px 7px; border-radius: var(--r-sm, 0); background: var(--bg); color: var(--accent); }
+.hero__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2, 8px) var(--s-5, 20px); margin: 0; font-size: var(--t-small, 14px); color: var(--muted); }
+.hero__status::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--accent); }
+.nav .menu-card .panel { --p-h: 120px; display: grid; align-content: end; gap: 6px; padding: var(--s-4, 16px); }
+.nav .menu-card .panel i { font: 400 12px/1 var(--font-mono); font-style: normal; color: var(--accent); }

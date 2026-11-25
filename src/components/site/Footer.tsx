@@ -1,0 +1,68 @@
+import type { ReactNode } from "react";
+import type { PublicContent } from "@shared/index";
+import { siteCopy } from "@/content/copy";
+import type { NavSection } from "./Nav";
+
+type Profile = PublicContent["profile"];
+
+const ARROW = (
+  <svg className="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
+    <path className="m-arrow__stem" d="M1 6h8" />
+    <path className="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
+  </svg>
+);
+
+/** close-type (the contact heading and lead, plus a slot for the form) over footer-dark. */
+export function Footer({
+  profile,
+  sections = [],
+  contactForm,
+}: {
+  profile: Profile;
+  sections?: NavSection[];
+  /** Task 9 puts the contact form here; until then the close shows the one big mail button. */
+  contactForm?: ReactNode;
+}) {
+  const elsewhere = [
+    profile.githubUrl && { href: profile.githubUrl, label: siteCopy.footer.github },
+    profile.linkedinUrl && { href: profile.linkedinUrl, label: siteCopy.footer.linkedin },
+    { href: `mailto:${profile.email}`, label: siteCopy.footer.email },
+  ].filter((l): l is { href: string; label: string } => Boolean(l));
+  const links = sections.filter((s) => s.id !== "contact");
+  return (
+    <footer className="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+      <div className="wrap">
+        <div className="closing__cta close--type">
+          <div className="section-head">
+            <h2 id="close-h">{siteCopy.contact.heading}</h2>
+            <p>{siteCopy.contact.lead}</p>
+          </div>
+          {contactForm ?? (
+            <a className="btn btn--primary btn--xl btn--wide" href={`mailto:${profile.email}`}>{siteCopy.hero.emailLabel}{ARROW}</a>
+          )}
+        </div>
+        <div className="closing__links">
+          <div className="grid">
+            <div className="span-4 stack-4">
+              <a className="nav__logo" href="#top"><span className="mark" data-mark="arc" aria-hidden="true" />{profile.name}</a>
+              <p className="footer__lede">{profile.headline}</p>
+            </div>
+            {links.length > 0 && (
+              <div className="span-2 start-7 footer__col">
+                <h3>{siteCopy.footer.sections}</h3>
+                <ul>{links.map((s) => <li key={s.id}><a href={`#${s.id}`}>{s.label}</a></li>)}</ul>
+              </div>
+            )}
+            <div className="span-2 footer__col">
+              <h3>{siteCopy.footer.elsewhere}</h3>
+              <ul>{elsewhere.map((l) => <li key={l.label}><a href={l.href}>{l.label}</a></li>)}</ul>
+            </div>
+          </div>
+          <div className="footer__legal">
+            <span>&copy; {new Date().getFullYear()} {siteCopy.footer.rights}</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
