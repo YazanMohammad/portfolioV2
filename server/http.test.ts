@@ -102,3 +102,21 @@ it("isLocalHttp follows the local-http exception", () => {
     expect(isLocalHttp()).toBe(expected);
   }
 });
+it("localhost.evil.com is not local", () => {
+  for (const origin of ["http://localhost.evil.com", "http://localhost.evil.com:8888", "http://localhostevil.com", "http://user@evil.com", "http://localhost@evil.com", "http://user:pw@localhost:8888"]) {
+    vi.stubEnv("SITE_ORIGIN", origin);
+    expect(isLocalHttp(), origin).toBe(false);
+  }
+});
+it("http://127.0.0.1:8888 is local", () => {
+  for (const origin of ["http://127.0.0.1:8888", "http://127.0.0.1", "http://[::1]:8888", "http://localhost"]) {
+    vi.stubEnv("SITE_ORIGIN", origin);
+    expect(isLocalHttp(), origin).toBe(true);
+  }
+});
+it("https://localhost is not local http", () => {
+  for (const origin of ["https://localhost", "https://127.0.0.1:8888", "ws://localhost", "null", "not a url", "localhost:8888"]) {
+    vi.stubEnv("SITE_ORIGIN", origin);
+    expect(isLocalHttp(), origin).toBe(false);
+  }
+});

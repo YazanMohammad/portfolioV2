@@ -136,6 +136,40 @@ it("checkOrigin rejects another origin, a lookalike, a missing header, \"null\""
   expect(originError(withCookie(null, { method: "POST" }))?.code).toBe("forbidden_origin");
 });
 
+it("Origin null is always rejected", () => {
+  for (const site of [ORIGIN, "http://localhost:8888"]) {
+    vi.stubEnv("SITE_ORIGIN", site);
+    expect(originError(withCookie(null, { method: "POST", origin: "null" }))?.code, site).toBe("forbidden_origin");
+  }
+});
+
+it("SITE_ORIGIN=null rejects Origin null", () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.stubEnv("SITE_ORIGIN", "null");
+  expect(originError(withCookie(null, { method: "POST", origin: "null" }))?.code).toBe("forbidden_origin");
+  expect(log).toHaveBeenCalled();
+});
+
+it("SITE_ORIGIN with trailing slash or path rejects all writes", () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  for (const site of [`${ORIGIN}/`, `${ORIGIN}/admin`, "HTTPS://WWW.YZNMOH.COM", "http://www.yznmoh.com", "http://localhost.evil.com", "ftp://www.yznmoh.com", "https://user@www.yznmoh.com", "not a url"]) {
+    vi.stubEnv("SITE_ORIGIN", site);
+    log.mockClear();
+    // Even an Origin header equal to the bad value is refused.
+    expect(originError(withCookie(null, { method: "POST", origin: site }))?.code, site).toBe("forbidden_origin");
+    expect(originError(withCookie(null, { method: "POST", origin: ORIGIN }))?.code, site).toBe("forbidden_origin");
+    // One log per misconfigured value, naming the variable but not echoing it.
+    expect(log, site).toHaveBeenCalledTimes(1);
+    expect(String(log.mock.calls[0][0])).toContain("SITE_ORIGIN");
+    expect(log.mock.calls.flat().join(" ")).not.toContain(site);
+  }
+});
+
+it("checkOrigin accepts a valid local http origin", () => {
+  vi.stubEnv("SITE_ORIGIN", "http://127.0.0.1:8888");
+  expect(originError(withCookie(null, { method: "POST", origin: "http://127.0.0.1:8888" }))).toBeUndefined();
+});
+
 it("adminHandler checks origin before session on writes", async () => {
   const fn = vi.fn(async () => json({ ok: true }));
   const response = await adminHandler(fn)(withCookie(null, { method: "POST", origin: "https://evil.com" }), ctx);

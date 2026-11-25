@@ -25,6 +25,11 @@ function isTokenFormat(token: string): boolean {
   return token.length === 43 && TOKEN_PATTERN.test(token);
 }
 
+// Renew once the session was last seen more than an hour ago (exactly one hour: not yet).
+export function shouldRenew(lastSeenAt: Date, now: Date): boolean {
+  return now.getTime() - lastSeenAt.getTime() > RENEW_AFTER_MS;
+}
+
 function hashToken(token: string): string {
   return crypto.createHash("sha256").update(token).digest("hex");
 }
@@ -57,7 +62,7 @@ export async function validateSession(token: string | null, now: Date = new Date
     .from(adminSessions)
     .where(and(eq(adminSessions.id, id), gt(adminSessions.expiresAt, now)));
   if (!found) return INVALID;
-  if (now.getTime() - found.lastSeenAt.getTime() <= RENEW_AFTER_MS) return { valid: true, renewed: false };
+  if (!shouldRenew(found.lastSeenAt, now)) return { valid: true, renewed: false };
 
   // Renew only a row that still exists and is still live (logout may have deleted it meanwhile).
   const renewed = await db
