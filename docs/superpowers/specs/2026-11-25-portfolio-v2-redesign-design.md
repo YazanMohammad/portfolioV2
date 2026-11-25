@@ -166,7 +166,7 @@ Admin (all need a valid session):
   for 15 minutes. Failed logins wait a fixed time before answering.
 - **Contact form abuse:** honeypot field, max 3 messages per IP hash per hour, length limits
   (name 100, email 200, subject 150, message 5000 characters).
-- **Uploads:** admin only; images (JPEG, PNG, WebP) up to 5 MB, PDF up to 10 MB; type checked from the
+- **Uploads:** admin only; images (JPEG, PNG, WebP) and PDF up to 4 MB each (Netlify caps function request bodies at about 6 MB); type checked from the
   file's first bytes, not the name; stored under a random key; served with
   `X-Content-Type-Options: nosniff`. No SVG uploads (they can carry scripts).
 - **Headers** in `netlify.toml`: a Content-Security-Policy, `Referrer-Policy`, `X-Frame-Options: DENY`,
