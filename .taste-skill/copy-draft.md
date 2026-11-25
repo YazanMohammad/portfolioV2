@@ -24,7 +24,7 @@ Skills
 
 ## About
 About
-I'm an AI engineer based in Jordan. I write TypeScript, Python and C#, and I build web apps from the database to the screen.
+I write TypeScript, Python and C#. I build web apps from the database to the screen, with React on the front and ASP.NET Core and MS SQL Server behind it.
 
 Before that I was a software engineering intern at Xocialive in Jordan, from Sep 2024 to Jan 2025. I built and maintained web apps with React, ASP.NET Core and MS SQL Server, helped on the backend, tuned database queries and worked with the team on the UI.
 
