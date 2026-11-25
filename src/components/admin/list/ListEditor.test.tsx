@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { skipToken, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { ApiRequestError } from "@/lib/api";
 import { UnsavedProvider } from "@/lib/admin/unsaved";
@@ -59,6 +60,13 @@ const items: Item[] = [
 let list: Item[];
 let summary: { toFillIn: unknown[] };
 
+function CacheProbe() {
+  // Subscribes to the list cache without fetching, so the test can read it exactly.
+  const { data } = useQuery({ queryKey: ["admin", "projects"], queryFn: skipToken });
+  return <output data-testid="cache">{JSON.stringify(data ?? null)}</output>;
+}
+const cache = () => JSON.parse(screen.getByTestId("cache").textContent ?? "null") as Item[];
+
 function setup(path = "/admin/projects") {
   vi.mocked(apiGet).mockImplementation((async (url: string) => {
     if (url === "/api/admin/summary") return summary;
@@ -67,6 +75,7 @@ function setup(path = "/admin/projects") {
   return renderWithProviders(
     <UnsavedProvider>
       <ListEditor config={config} />
+      <CacheProbe />
     </UnsavedProvider>,
     { path },
   );
@@ -113,13 +122,38 @@ describe("ListEditor", () => {
     await waitFor(() => expect(sends()).toContainEqual(["PUT", "/api/admin/projects/order", { ids: [2, 1, 3] }]));
   });
 
-  it("reorder failure rolls the list back and shows a toast", async () => {
+  it("reorder failure shows the optimistic order, then restores the exact previous order and sortOrder", async () => {
+    list = [
+      { ...items[0], sortOrder: 10 },
+      { ...items[1], sortOrder: 20 },
+      { ...items[2], sortOrder: 30 },
+    ];
     setup();
+    await screen.findByText("Alpha");
+    await waitFor(() => expect(cache()).toHaveLength(3));
+    const before = cache();
+    let reject!: (e: Error) => void;
+    vi.mocked(apiSend).mockImplementationOnce(() => new Promise((_, rej) => (reject = rej)) as never);
     await openMenu("Alpha");
-    vi.mocked(apiSend).mockRejectedValueOnce(new ApiRequestError("boom", 500, "server"));
     await userEvent.click(await screen.findByRole("menuitem", { name: "Move down" }));
+    await waitFor(() => expect(rowTexts()[0]).toContain("Beta"));
+    expect([0, 1, 2].map((i) => rowTexts()[i])).toEqual([expect.stringContaining("Beta"), expect.stringContaining("Alpha"), expect.stringContaining("Gamma")]);
+    expect(cache().map((i) => [i.id, i.sortOrder])).toEqual([
+      [2, 0],
+      [1, 1],
+      [3, 2],
+    ]);
+    reject(new ApiRequestError("boom", 500, "server"));
     expect(await screen.findByText("Could not save the new order.")).toBeInTheDocument();
+    await waitFor(() => expect(cache()).toEqual(before));
+    expect(cache().map((i) => [i.id, i.sortOrder])).toEqual([
+      [1, 10],
+      [2, 20],
+      [3, 30],
+    ]);
     expect(rowTexts()[0]).toContain("Alpha");
+    expect(rowTexts()[1]).toContain("Beta");
+    expect(rowTexts()[2]).toContain("Gamma");
   });
 
   it("switch off sends PUT with isVisible false and the other fields unchanged", async () => {
@@ -257,5 +291,61 @@ describe("ListEditor", () => {
     const badges = await screen.findAllByText("To fill in");
     expect(badges).toHaveLength(1);
     expect(badges[0].closest("li")).toHaveTextContent("Beta");
+  });
+
+  describe("unsaved guard on panel switches", () => {
+    async function openDirtyBeta(path = "/admin/projects") {
+      const r = setup(path);
+      if (path === "/admin/projects") await userEvent.click(await screen.findByText("Beta"));
+      await userEvent.type(await screen.findByLabelText("Name"), "x");
+      return r;
+    }
+    const keepEditing = async () => {
+      expect(await screen.findByText("You have unsaved changes.")).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+      await waitFor(() => expect(screen.queryByText("You have unsaved changes.")).not.toBeInTheDocument());
+    };
+
+    it("switching rows via ?edit while dirty asks first; Keep editing keeps the edits", async () => {
+      const r = await openDirtyBeta("/admin/projects?edit=2");
+      r.navigate("/admin/projects?edit=1");
+      await keepEditing();
+      expect(screen.getByLabelText("Name")).toHaveValue("Betax");
+      expect(r.location()).toBe("/admin/projects?edit=2");
+      r.navigate("/admin/projects?edit=1");
+      await userEvent.click(await screen.findByRole("button", { name: "Discard changes" }));
+      await waitFor(() => expect(screen.getByLabelText("Name")).toHaveValue("Alpha"));
+      expect(r.location()).toBe("/admin/projects?edit=1");
+    });
+
+    it("clicking another row while dirty asks first", async () => {
+      await openDirtyBeta();
+      fireEvent.click(screen.getByText("Alpha", { selector: "span" }));
+      await keepEditing();
+      expect(screen.getByLabelText("Name")).toHaveValue("Betax");
+    });
+
+    it("Add while dirty asks first", async () => {
+      await openDirtyBeta();
+      fireEvent.click(screen.getAllByRole("button", { name: "Add project", hidden: true })[0]);
+      await keepEditing();
+      expect(screen.getByLabelText("Name")).toHaveValue("Betax");
+    });
+
+    it("?new=1 while dirty asks first", async () => {
+      const r = await openDirtyBeta();
+      r.navigate("/admin/projects?new=1");
+      await keepEditing();
+      expect(screen.getByLabelText("Name")).toHaveValue("Betax");
+      expect(r.location()).toBe("/admin/projects?edit=2");
+    });
+
+    it("a clean panel follows URL changes without asking", async () => {
+      const r = setup("/admin/projects?edit=2");
+      await screen.findByLabelText("Name");
+      r.navigate("/admin/projects?edit=1");
+      await waitFor(() => expect(screen.getByLabelText("Name")).toHaveValue("Alpha"));
+      expect(screen.queryByText("You have unsaved changes.")).not.toBeInTheDocument();
+    });
   });
 });

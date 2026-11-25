@@ -47,7 +47,7 @@ export function SortableRow(p: Props) {
         {...attributes}
         {...listeners}
         aria-label={`Reorder ${p.title}`}
-        className="flex h-9 w-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-sm text-muted-foreground opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:opacity-0 md:group-hover:opacity-100"
+        className="flex h-9 w-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-sm text-muted-foreground opacity-100 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <GripVertical className="h-4 w-4" aria-hidden />
       </button>

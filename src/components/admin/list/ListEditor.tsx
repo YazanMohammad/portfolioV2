@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   DndContext,
   KeyboardSensor,
@@ -33,6 +33,21 @@ import type { CollectionConfig, Row } from "./types";
 
 type Panel = { kind: "edit"; id: number } | { kind: "new" } | null;
 
+function panelFromSearch(search: string): Panel {
+  const params = new URLSearchParams(search);
+  if (params.get("new") === "1") return { kind: "new" };
+  if (params.has("edit")) {
+    const id = Number(params.get("edit"));
+    if (Number.isInteger(id)) return { kind: "edit", id };
+  }
+  return null;
+}
+
+function samePanel(a: Panel, b: Panel): boolean {
+  if (a === null || b === null) return a === b;
+  return a.kind === b.kind && (a.kind === "new" || (b.kind === "edit" && a.id === b.id));
+}
+
 export function ListEditor<T extends Row, I>({ config }: { config: CollectionConfig<T, I> }) {
   const { collection, title, singular } = config;
   const list = useAdminList<T>(collection);
@@ -44,15 +59,36 @@ export function ListEditor<T extends Row, I>({ config }: { config: CollectionCon
   const [location, navigate] = useLocation();
   const search = useSearch();
 
-  const [panel, setPanel] = useState<Panel>(null);
+  // The open item is component state. The URL is read on first load and when the user navigates
+  // (back/forward, a link); every switch away from a dirty panel goes through the unsaved guard.
+  const [panel, setPanel] = useState<Panel>(() => panelFromSearch(search));
+  const panelRef = useRef<Panel>(panel);
   const [toDelete, setToDelete] = useState<T | null>(null);
 
-  // `?edit=<id>` and `?new=1` open the panel, on load and on later navigation.
+  const urlFor = (p: Panel) => (p?.kind === "edit" ? `${location}?edit=${p.id}` : p?.kind === "new" ? `${location}?new=1` : location);
+
+  // Updates state and URL together, with no confirmation.
+  const apply = (next: Panel) => {
+    panelRef.current = next;
+    setPanel(next);
+    navigate(urlFor(next), { replace: true });
+  };
+
+  // User actions: ask first when the open panel is dirty.
+  const open = (next: Panel) => {
+    if (samePanel(next, panelRef.current)) return;
+    guarded(() => apply(next));
+  };
+  const close = () => apply(null);
+
   useEffect(() => {
-    const params = new URLSearchParams(search);
-    const edit = Number(params.get("edit"));
-    if (params.get("new") === "1") setPanel({ kind: "new" });
-    else if (params.has("edit") && Number.isInteger(edit)) setPanel({ kind: "edit", id: edit });
+    const target = panelFromSearch(search);
+    const current = panelRef.current;
+    if (samePanel(target, current)) return;
+    // The URL changed under us: put it back first, then ask. Discard applies the target.
+    navigate(urlFor(current), { replace: true });
+    guarded(() => apply(target));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
   const rows = useMemo(() => [...(list.data ?? [])].sort((a, b) => a.sortOrder - b.sortOrder), [list.data]);
@@ -70,12 +106,6 @@ export function ListEditor<T extends Row, I>({ config }: { config: CollectionCon
     }
     return ids;
   }, [summary.data, collection]);
-
-  const open = (next: Panel) => guarded(() => setPanel(next));
-  const close = () => {
-    setPanel(null);
-    if (search) navigate(location, { replace: true });
-  };
 
   const move = (from: number, to: number) => {
     if (from === to) return;
