@@ -37,9 +37,10 @@ async function loadSetup(path = "C:/repo/tests/api/public.test.ts") {
 }
 
 describe("API harness setup without a database connection", () => {
-  it("does nothing when the test URL is unset", async () => {
+  it("does nothing when the shell did not opt in", async () => {
+    vi.stubEnv("RUN_DB_TESTS", undefined);
     await loadSetup();
-    expect(mocks.loadRootEnv).toHaveBeenCalledOnce();
+    expect(mocks.loadRootEnv).not.toHaveBeenCalled();
     expect(process.env.DATABASE_URL).toBe("postgres://production.invalid/db");
     expect(process.env.SITE_ORIGIN).toBe("https://unchanged.test");
     expect(mocks.hashPassword).not.toHaveBeenCalled();
@@ -58,13 +59,17 @@ describe("API harness setup without a database connection", () => {
     expect(process.env.SITE_ORIGIN).toBe("https://unchanged.test");
     expect(mocks.hashPassword).not.toHaveBeenCalled();
   });
-  it("uses the .env values that loadRootEnv applies (a .env RUN_DB_TESTS=0 turns it off)", async () => {
+  it("fails loudly when RUN_DB_TESTS=1 but .env leaves the test URL unset", async () => {
+    await expect(loadSetup()).rejects.toThrow("RUN_DB_TESTS=1 but database tests are not enabled");
+    expect(mocks.loadRootEnv).toHaveBeenCalledOnce();
+    expect(mocks.hashPassword).not.toHaveBeenCalled();
+  });
+  it("fails loudly when .env turns the flag off (RUN_DB_TESTS=0) after the shell asked for DB tests", async () => {
     mocks.loadRootEnv.mockImplementationOnce(() => {
       process.env.DATABASE_URL_TEST = "postgres://test.invalid/db";
       process.env.RUN_DB_TESTS = "0";
     });
-    await loadSetup();
-    expect(mocks.loadRootEnv).toHaveBeenCalledOnce();
+    await expect(loadSetup()).rejects.toThrow("RUN_DB_TESTS=1 but database tests are not enabled");
     expect(process.env.DATABASE_URL).toBe("postgres://production.invalid/db");
     expect(mocks.hashPassword).not.toHaveBeenCalled();
   });
