@@ -10,10 +10,14 @@
     "test": "vitest run",
     "test:api": "vitest run --project node tests/api",
     "build": "tsc --noEmit && vite build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:migrate:test": "drizzle-kit migrate --config drizzle.test.config.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
+    "@neondatabase/serverless": "^1.2.1",
     "@netlify/blobs": "^11.1.11",
     "@netlify/functions": "^6.1.2",
     "@radix-ui/react-accordion": "^1.2.4",
@@ -48,6 +52,7 @@
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "date-fns": "^3.6.0",
+    "drizzle-orm": "^0.45.4",
     "embla-carousel-react": "^8.6.0",
     "framer-motion": "^12.23.24",
     "input-otp": "^1.4.2",
@@ -73,6 +78,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.0.4",
+    "drizzle-kit": "^0.31.11",
     "jsdom": "^31.0.1",
     "netlify-cli": "^27.20.1",
     "tailwindcss": "^4.1.14",
