@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { MessageInput } from "@shared/index";
 import { siteCopy } from "@/content/copy";
 import { apiSend, ApiRequestError } from "@/lib/api";
@@ -15,6 +15,8 @@ const limits = {
 export function ContactForm() {
   const id = useId();
   const locked = useRef(false);
+  const mounted = useRef(false);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [status, setStatus] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
@@ -33,8 +35,10 @@ export function ContactForm() {
     try {
       const response = await apiSend<{ ok: true }>("POST", "/api/messages", body);
       if (response?.ok !== true) throw new Error("Unconfirmed send");
+      if (!mounted.current) return;
       form.reset(); setState("sent"); setStatus(siteCopy.contact.sent);
     } catch (error) {
+      if (!mounted.current) return;
       setState("failed");
       if (error instanceof ApiRequestError && error.status === 429) {
         setStatus(siteCopy.contact.rateLimited);

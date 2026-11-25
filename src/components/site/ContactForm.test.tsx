@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiSend } from "@/lib/api";
 import { siteCopy } from "@/content/copy";
 import { ContactForm } from "./ContactForm";
@@ -14,6 +14,7 @@ function fill(subject = values.subject) {
 function form() { return screen.getByRole("button", { name: siteCopy.contact.submit }).closest("form")!; }
 function deferred() { let resolve!: (value: { ok: true }) => void; const promise = new Promise<{ ok: true }>(r => { resolve = r; }); return { promise, resolve }; }
 beforeEach(() => { send.mockReset(); });
+afterEach(() => { vi.restoreAllMocks(); });
 describe("ContactForm", () => {
   it("posts the exact MessageInput and waits for ok before clearing fields and announcing sent", async () => {
     const pending = deferred(); send.mockReturnValue(pending.promise);
@@ -103,5 +104,19 @@ describe("ContactForm", () => {
     fireEvent.submit(form()); expect(send).toHaveBeenCalledTimes(1);
     await act(async () => pending.resolve({ ok: true }));
     expect(screen.getByRole("status")).toHaveTextContent(siteCopy.contact.sent);
+  });
+  it("no state update or reset after unmount on success", async () => {
+    const pending = deferred(); send.mockReturnValue(pending.promise);
+    const reset = vi.spyOn(HTMLFormElement.prototype, "reset"); const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { unmount } = render(<ContactForm />); fill(); fireEvent.submit(form());
+    unmount(); await act(async () => pending.resolve({ ok: true }));
+    expect(reset).not.toHaveBeenCalled(); expect(errors).not.toHaveBeenCalled();
+  });
+  it("no state update or focus after unmount on network failure", async () => {
+    let reject!: (e: unknown) => void; send.mockReturnValue(new Promise((_, r) => { reject = r; }));
+    const focus = vi.spyOn(HTMLElement.prototype, "focus"); const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { unmount } = render(<ContactForm />); fill(); fireEvent.submit(form());
+    unmount(); await act(async () => reject(makeApiError({ status: 400, code: "validation", fields: { email: "Bad" } })));
+    expect(focus).not.toHaveBeenCalled(); expect(errors).not.toHaveBeenCalled();
   });
 });

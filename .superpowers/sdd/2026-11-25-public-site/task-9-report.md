@@ -19,3 +19,7 @@ Read the actual public/assets/system.js forms initializer and taste-skill refere
 
 ## Integration limitations
 App/SiteLayout/Footer changes were explicitly out of scope and remain untouched. Parent integration must render AboutSection after skills and pass <ContactSection profile={profile} /> into the existing Footer contactForm slot; never render ContactSection as a separate #contact section. Composition is covered in tests, but the current application build does not yet mount these components. No live backend POST or browser visual inspection was performed. No push.
+
+## Fix round 1 (P2: ContactForm after unmount)
+- `ContactForm.tsx`: `mounted` ref (set true/false in effect/cleanup); after the await, success and catch paths return before reset/setState/setStatus/focus when unmounted. Synchronous `locked` lock and `finally` unchanged.
+- Tests added (RED first, 2 failing): no reset/console.error after unmount on success; no focus/console.error after unmount on failure.
