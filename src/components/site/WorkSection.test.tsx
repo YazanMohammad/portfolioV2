@@ -102,6 +102,30 @@ describe("WorkSection", () => {
     expect(img.parentElement).toHaveClass("project-frame--ratio");
   });
 
+  it("lead window has the recipe chrome and panes", () => {
+    const { container } = render(<WorkSection projects={[make({ title: "Lead", imageKey: "k", imageAlt: "x" })]} />);
+    const win = container.querySelector(".ui.app.fill")!;
+    const panes = [...win.children];
+    expect(panes.map((p) => p.className)).toEqual(["app__pane app__pane--list", "app__pane app__pane--open"]);
+    const list = panes[0].firstElementChild!;
+    expect(list).toHaveClass("ui-panel", "ui-win");
+    expect(list.querySelector(":scope > .ui-win__bar > .ui-dots")).not.toBeNull();
+    expect(list.querySelector(".ui-win__crumb")).toHaveTextContent("Lead");
+    expect(panes[1].querySelector(":scope > .ui-head")).not.toBeNull();
+    expect(panes[1].querySelector(":scope > .frame > img.frame__img")).not.toBeNull();
+    expect(win).not.toHaveAttribute("role");
+  });
+
+  it("open card has a direct .panel child", () => {
+    const { container } = render(<WorkSection projects={[make(), make({ imageKey: "k", imageAlt: "x", featured: false })]} />);
+    const card = container.querySelector(".card.card--open")!;
+    const panel = card.querySelector(":scope > .panel")!;
+    expect(panel).not.toBeNull();
+    expect(card.lastElementChild).toBe(panel);
+    expect(panel.querySelector(":scope > .frame > img.frame__img")).not.toBeNull();
+    expect(card.matches(".card--open:not(.m-nolift)")).toBe(true);
+  });
+
   it("card has the kit hover hook", () => {
     const { container } = render(<WorkSection projects={[make(), make({ imageKey: "k", imageAlt: "x", featured: false })]} />);
     const card = container.querySelector(".card")!;

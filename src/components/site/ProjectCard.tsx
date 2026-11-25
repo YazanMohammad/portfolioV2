@@ -21,12 +21,13 @@ export function ProjectText({ project }: { project: ProjectCardData }) {
   );
 }
 
-/** Every project after the first: an open card (kit `.card--open`) holding its picture frame. */
+/** Every project after the first: an open card (cards.md, kit `.card--open`): its words on the page ground,
+ *  then a direct `.panel` child (the motion layer lifts it) holding the picture frame (`.frame__img` zooms). */
 export function ProjectCard({ project }: { project: ProjectCardData }) {
   return (
     <article className="card card--open span-6 project-card">
-      <ProjectFrame project={project} />
       <ProjectText project={project} />
+      <div className="panel project-card__panel"><ProjectFrame project={project} /></div>
     </article>
   );
 }
