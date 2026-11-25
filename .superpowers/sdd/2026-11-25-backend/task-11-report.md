@@ -1,0 +1,22 @@
+# Task 11 — auth functions and contact form
+
+Implemented POST /api/auth/login, POST /api/auth/logout, GET /api/auth/me and POST /api/messages with their Netlify route configs. Unsupported methods return JSON 404 before origin checks, parsing, reservation or session I/O. Imports follow the actual server/index exports and current rate-limit signatures, not the obsolete brief names.
+
+Login: monotonic timer starts on handler entry; checkOrigin -> strict LoginInput readJson -> hashIp(clientIp(req, ctx)) -> reserveLoginAttempt -> verifyPassword. Refused reservations return 429/Retry-After without password verification. Wrong passwords and absent/malformed configured hashes return exactly 401 `Wrong password.` after at least 500ms total; remaining fractional milliseconds round up. loginDelayMs is exported; sleep uses setTimeout and is exercised with fake timers. A generic diagnostic is logged for every failed password verification (not only malformed configuration), without request, password, hash or token values. Success marks the reserved attempt, awaits deletion of any old cookie session before creating a new session, then returns an empty 204 with the real sessionCookie helper. No token body/log.
+
+Logout checks origin, deletes only when a token exists and always clears the cookie on successful 204. Me uses the real adminHandler behind an outer method guard. Contact checks origin, validates MessageInput, suppresses all field hints if the honeypot fails, and calls insertMessageIfAllowed(ipHash, input), then messageRetryAfter(ipHash) on refusal. It stores no raw IP. No package, credential, migration or configuration changes.
+
+## RED/GREEN evidence
+All commands ran from C:/Projects/Personal/portfolioV2; only database-free unit paths were executed.
+- `pnpm test --project node tests/api/auth.unit.test.ts`: initial login 404 scaffold failed 1 test (expected 204); minimal success implementation passed 1. Timing slice failed 3 tests (responded before 499ms), then passed 20. Logout/me 404 scaffolds failed 5 tests, then passed 31. Final suite adds the no-old-cookie/no-logs check (32 auth cases).
+- `pnpm test --project node tests/api/messages.unit.test.ts`: 404 scaffold failed expected 201, then passed 1. Honeypot slice failed because response leaked website/email fields; catch-and-redact implementation passed all 20.
+- `pnpm test --project node tests/api/db-safety.unit.test.ts tests/api/auth.unit.test.ts tests/api/messages.unit.test.ts tests/api/public.unit.test.ts`: final 4 files / 96 tests passed, exit 0.
+- `pnpm typecheck`: exit 0 after adding both integration suites.
+- `git diff --check`: exit 0.
+
+Safety of executed test commands: each selected path ends .unit.test.ts, so setup bypasses root environment loading and database reassignment. db-safety unit tests mock the DB executor; auth unit tests mock the DB and rate-limit/session-write boundaries (real cookie, IP, origin, HTTP, admin wrapper and session-read behavior); contact unit tests install a throw-on-access DB mock and mock the atomic insertion/retry boundary. The public regression suite mocks DB and Blobs. These commands remain database-free if database environment variables later change. Missing/malformed hash timing tests additionally delegate to the real verifyPassword implementation. typecheck runs tsc --noEmit only.
+
+## OWED-DB / limitations
+Created complete brief-based guarded integration suites tests/api/auth.test.ts and tests/api/messages.test.ts. They use describe.skipIf(!DATABASE_URL_TEST); no test URL means no DB connection. They cover persistence, per-IP lockout, fifth/sixth failures, cookie/session lifecycle and rotation, validation, origin, honeypot, message limits and hashed storage. These suites were NOT executed, even as a skip-only run: an environment change must not activate database I/O under this authorization. Existing public/rate-limit/sessions real-DB suites also remain OWED-DB. No real reset/TRUNCATE, connection or migration occurred.
+
+Mocked unit results do not prove PostgreSQL persistence, concurrency/advisory-lock behavior, or hosted Netlify routing. Task10 safety fix only detects normalized URL identity and known Neon pooling aliases, not arbitrary DNS/provider aliases; independently verify a disposable isolated branch before future integration authorization. Separate security review remains required. Reports are explicitly force-added because the artifact directory is ignored; no other ignored artifacts are included.
