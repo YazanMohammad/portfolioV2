@@ -40,6 +40,7 @@ describe("Hero / static shell parity", () => {
   for (const [name, over] of [
     ["fallback profile", null],
     ["with cv, status and no location", { cvUrl: "/cv", availabilityText: "Open to work", location: null }],
+    ["with a javascript: cv", { cvUrl: "javascript:alert(1)" as unknown as "/cv" }],
   ] as const) {
     it(`text column matches the shell for: ${name}`, () => {
       const profile = { ...content.profile, ...(over ?? {}) };

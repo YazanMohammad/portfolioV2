@@ -30,6 +30,11 @@ describe("Hero", () => {
     expect(screen.getByRole("link", { name: "Download CV" })).toHaveAttribute("href", "/cv");
   });
 
+  it("javascript: cvUrl renders no Download CV link", () => {
+    view({ cvUrl: "javascript:alert(1)" as unknown as "/cv" });
+    expect(screen.queryByRole("link", { name: "Download CV" })).toBeNull();
+  });
+
   it("shows availability text only when set", () => {
     const { unmount } = view({ available: true, availabilityText: null });
     expect(screen.queryByText("Open to work")).toBeNull();

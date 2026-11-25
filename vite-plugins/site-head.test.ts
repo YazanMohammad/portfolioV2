@@ -85,4 +85,12 @@ describe("siteHead transformIndexHtml", () => {
     expect(out).not.toMatch(/download cv/i);
     expect(out).not.toMatch(/replit/i);
   });
+
+  it("javascript: cvUrl emits no CV button", () => {
+    const tmp = path.join(process.env.TMPDIR ?? process.env.TEMP ?? ".", `js-cv-${Math.random().toString(36).slice(2)}.json`);
+    writeFileSync(tmp, JSON.stringify({ ...fallback, profile: { ...fallback.profile, cvUrl: "javascript:alert(1)" } }));
+    const out = run(siteHead({ fallbackPath: tmp }), template);
+    expect(out).not.toMatch(/javascript:/i);
+    expect(out).not.toMatch(/Download CV/i);
+  });
 });

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { PublicContent } from "@shared/index";
 import { siteCopy } from "@/content/copy";
+import { safeHref } from "@/lib/site/safe-href";
 import type { NavSection } from "./Nav";
 
 type Profile = PublicContent["profile"];
@@ -23,10 +24,13 @@ export function Footer({
   /** Task 9 puts the contact form here; until then the close shows the one big mail button. */
   contactForm?: ReactNode;
 }) {
+  const githubHref = safeHref(profile.githubUrl);
+  const linkedinHref = safeHref(profile.linkedinUrl);
+  const mailHref = safeHref(`mailto:${profile.email}`, { allowMailto: true });
   const elsewhere = [
-    profile.githubUrl && { href: profile.githubUrl, label: siteCopy.footer.github },
-    profile.linkedinUrl && { href: profile.linkedinUrl, label: siteCopy.footer.linkedin },
-    { href: `mailto:${profile.email}`, label: siteCopy.footer.email },
+    githubHref && { href: githubHref, label: siteCopy.footer.github },
+    linkedinHref && { href: linkedinHref, label: siteCopy.footer.linkedin },
+    mailHref && { href: mailHref, label: siteCopy.footer.email },
   ].filter((l): l is { href: string; label: string } => Boolean(l));
   const links = sections.filter((s) => s.id !== "contact");
   return (
@@ -37,9 +41,9 @@ export function Footer({
             <h2 id="close-h">{siteCopy.contact.heading}</h2>
             <p>{siteCopy.contact.lead}</p>
           </div>
-          {contactForm ?? (
-            <a className="btn btn--primary btn--xl btn--wide" href={`mailto:${profile.email}`}>{siteCopy.hero.emailLabel}{ARROW}</a>
-          )}
+          {contactForm ?? (mailHref && (
+            <a className="btn btn--primary btn--xl btn--wide" href={mailHref}>{siteCopy.hero.emailLabel}{ARROW}</a>
+          ))}
         </div>
         <div className="closing__links">
           <div className="grid">

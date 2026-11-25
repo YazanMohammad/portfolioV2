@@ -2,11 +2,12 @@ import { readFileSync } from "node:fs";
 import type { Plugin } from "vite";
 import type { PublicContent } from "../shared/index";
 import { siteCopy } from "../src/content/copy";
+import { safeHref } from "../src/lib/site/safe-href";
 
 type Profile = PublicContent["profile"];
 
 export function buildPersonJsonLd(profile: Profile, origin?: string): Record<string, unknown> {
-  const sameAs = [profile.githubUrl, profile.linkedinUrl].filter((u): u is string => Boolean(u));
+  const sameAs = [profile.githubUrl, profile.linkedinUrl].map((u) => safeHref(u)).filter((u): u is string => u !== null);
   const ld: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -24,14 +25,15 @@ const escapeHtml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export function renderHeroExtras(profile: Profile): { cv: string; meta: string } {
-  const cv =
-    profile.cvUrl !== null
-      ? `<a class="btn btn--secondary" href="${escapeHtml(profile.cvUrl)}">${escapeHtml(siteCopy.hero.secondary)}</a>`
-      : "";
+  const cvHref = safeHref(profile.cvUrl);
+  const cv = cvHref
+    ? `<a class="btn btn--secondary" href="${escapeHtml(cvHref)}">${escapeHtml(siteCopy.hero.secondary)}</a>`
+    : "";
+  const mailHref = safeHref(`mailto:${profile.email}`, { allowMailto: true });
   const parts = [
     profile.availabilityText ? `<span class="hero__status">${escapeHtml(profile.availabilityText)}</span>` : "",
     profile.location ? `<span>${escapeHtml(profile.location)}</span>` : "",
-    `<a class="link" href="mailto:${escapeHtml(profile.email)}">${escapeHtml(siteCopy.hero.emailLabel)}</a>`,
+    mailHref ? `<a class="link" href="${escapeHtml(mailHref)}">${escapeHtml(siteCopy.hero.emailLabel)}</a>` : "",
   ].join("");
   return { cv, meta: `<p class="hero__meta">${parts}</p>` };
 }

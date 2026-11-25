@@ -1,5 +1,6 @@
 import type { PublicContent } from "@shared/index";
 import { siteCopy } from "@/content/copy";
+import { safeHref } from "@/lib/site/safe-href";
 import "./site.css";
 
 type Profile = PublicContent["profile"];
@@ -14,6 +15,8 @@ const ARROW = (
 /** The dealt `collage` hero. Same structure as the static shell in index.html, so the swap moves nothing. */
 export function Hero({ profile, projects = [] }: { profile: Profile; projects?: PublicContent["projects"] }) {
   const status = profile.availabilityText;
+  const cvHref = safeHref(profile.cvUrl);
+  const mailHref = safeHref(`mailto:${profile.email}`, { allowMailto: true });
   return (
     <section className="hero hero--collage" data-enter aria-labelledby="hero-h">
       <div className="wrap">
@@ -24,14 +27,14 @@ export function Hero({ profile, projects = [] }: { profile: Profile; projects?: 
             <p className="hero__lead">{profile.intro}</p>
             <div className="btn-row">
               <a className="btn btn--primary" href="#work">{siteCopy.hero.primary}{ARROW}</a>
-              {profile.cvUrl !== null && (
-                <a className="btn btn--secondary" href={profile.cvUrl}>{siteCopy.hero.secondary}</a>
+              {cvHref && (
+                <a className="btn btn--secondary" href={cvHref}>{siteCopy.hero.secondary}</a>
               )}
             </div>
             <p className="hero__meta">
               {status && <span className="hero__status">{status}</span>}
               {profile.location && <span>{profile.location}</span>}
-              <a className="link" href={`mailto:${profile.email}`}>{siteCopy.hero.emailLabel}</a>
+              {mailHref && <a className="link" href={mailHref}>{siteCopy.hero.emailLabel}</a>}
             </p>
           </div>
           {projects.length > 0 && (
