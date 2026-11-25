@@ -49,3 +49,9 @@ Run these commands from the root directory:
 - **Frontend:** React, Vite, Tailwind CSS, Shadcn UI, Framer Motion, React Query, Wouter.
 - **Backend:** Node.js, Drizzle ORM (for DB interaction).
 - **Tooling:** pnpm Workspaces, TypeScript, Zod, OpenAPI.
+
+## Admin tests
+
+`pnpm test` runs the unit and component tests (no backend needed).
+`pnpm e2e` runs the Playwright smoke test in `e2e/`; it needs `netlify dev` running and `E2E_ADMIN_PASSWORD` set, and skips otherwise.
+It uses the installed Chrome (`channel: "chrome"`), so no browser download is needed.
