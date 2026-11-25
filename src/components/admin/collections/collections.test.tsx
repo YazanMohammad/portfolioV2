@@ -7,10 +7,11 @@ import { UnsavedProvider } from "@/lib/admin/unsaved";
 import { renderWithProviders } from "@/test/render";
 import { ListEditor } from "../list/ListEditor";
 import type { CollectionConfig, Row } from "../list/types";
-import { experienceConfig, experienceSubtitle } from "./experience";
-import { educationConfig } from "./education";
-import { skillsConfig } from "./skills";
-import { formatYearMonth } from "./format";
+import { experienceConfig, experienceSubtitle, POSITION_MAX } from "./experience";
+import { educationConfig, DEGREE_MAX, DESCRIPTION_MAX } from "./education";
+import { skillsConfig, SKILL_NAME_MAX } from "./skills";
+import { formatYearMonth, copyName } from "./format";
+import { ExperienceInput, EducationInput, SkillInput } from "@shared/index";
 
 vi.mock("@/lib/api", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api")>("@/lib/api");
@@ -95,7 +96,13 @@ describe("experience form", () => {
     await userEvent.click(await screen.findByText("Dev"));
     await userEvent.selectOptions(await screen.findByLabelText("End year"), "2020");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(await screen.findByText("End date must not precede start date.")).toBeInTheDocument();
+    const msg = await screen.findByText("End date must not precede start date.");
+    for (const label of ["End month", "End year"]) {
+      const el = screen.getByLabelText(label);
+      expect(el).toHaveAttribute("aria-invalid", "true");
+      const ids = (el.getAttribute("aria-describedby") ?? "").split(" ");
+      expect(ids).toContain(msg.id);
+    }
     expect(apiSend).not.toHaveBeenCalled();
   });
 
@@ -111,7 +118,25 @@ describe("experience form", () => {
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     const third = await screen.findByLabelText("Bullets 3");
     await waitFor(() => expect(third).toHaveAttribute("aria-invalid", "true"));
-    expect(screen.getByText("Too long.")).toBeInTheDocument();
+    const msg = screen.getByText("Too long.");
+    expect(msg.id).toBeTruthy();
+    expect((third.getAttribute("aria-describedby") ?? "").split(" ")).toContain(msg.id);
+    expect(screen.getByLabelText("Bullets 1")).not.toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("server error for current shows under the switch", async () => {
+    list = [exp()];
+    setup(experienceConfig);
+    await userEvent.click(await screen.findByText("Dev"));
+    await userEvent.type(await screen.findByLabelText(/^Position/), "!");
+    vi.mocked(apiSend).mockRejectedValueOnce(
+      new ApiRequestError("bad", 400, "validation", { current: "Cannot be current." }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    const sw = await screen.findByRole("switch", { name: "I work here now" });
+    await waitFor(() => expect(sw).toHaveAttribute("aria-invalid", "true"));
+    const msg = screen.getByText("Cannot be current.");
+    expect((sw.getAttribute("aria-describedby") ?? "").split(" ")).toContain(msg.id);
   });
 });
 
@@ -153,5 +178,40 @@ describe("knownFields", () => {
   it("lists every bullet path", () => {
     for (let i = 0; i < 10; i++) expect(experienceConfig.knownFields).toContain(`bullets.${i}`);
     expect(experienceConfig.knownFields).toContain("bullets");
+  });
+});
+
+describe("duplicate within schema limits", () => {
+  it("pins the schema maxima", () => {
+    expect([POSITION_MAX, DEGREE_MAX, SKILL_NAME_MAX, DESCRIPTION_MAX]).toEqual([100, 100, 50, 1000]);
+  });
+  it("copyName truncates the base before the suffix", () => {
+    expect(copyName("Dev", 100)).toBe("Dev (copy)");
+    expect(copyName("a".repeat(20) + "  ", 20)).toHaveLength(20);
+    expect(copyName("x".repeat(60), 50)).toBe("x".repeat(43) + " (copy)");
+  });
+  it("duplicate of a max-length position stays within 100", () => {
+    const d = experienceConfig.duplicateInput(exp({ position: "p".repeat(100) }), [], 1);
+    expect(d.position.length).toBeLessThanOrEqual(100);
+    expect(ExperienceInput.safeParse(d).success).toBe(true);
+  });
+  it("duplicate of a max-length degree stays within 100", () => {
+    const d = educationConfig.duplicateInput(edu({ degree: "d".repeat(100) }), [], 1);
+    expect(d.degree.length).toBeLessThanOrEqual(100);
+    expect(EducationInput.safeParse(d).success).toBe(true);
+  });
+  it("duplicate of a max-length skill name stays within 50", () => {
+    const d = skillsConfig.duplicateInput(skill({ name: "s".repeat(50) }), [], 1);
+    expect(d.name.length).toBeLessThanOrEqual(50);
+    expect(SkillInput.safeParse(d).success).toBe(true);
+  });
+});
+
+describe("education form", () => {
+  it("description textarea is capped by the schema", async () => {
+    list = [edu()];
+    setup(educationConfig);
+    await userEvent.click(await screen.findByText("BSc"));
+    expect(await screen.findByLabelText("Description")).toHaveAttribute("maxlength", "1000");
   });
 });

@@ -4,6 +4,9 @@ import { useAdminList } from "@/lib/admin/queries";
 import { FieldShell, TextField, type AnyForm } from "../form/FormField";
 import { fieldError, fieldId } from "../form/input-utils";
 import type { CollectionConfig } from "../list/types";
+import { copyName, maxOfField } from "./format";
+
+export const SKILL_NAME_MAX = maxOfField(SkillInput.shape.name);
 
 export function categoriesOf(skills: Skill[] | undefined): string[] {
   const set = new Set((skills ?? []).map((s) => s.category.trim()).filter(Boolean));
@@ -54,7 +57,7 @@ export const skillsConfig: CollectionConfig<Skill, SkillInput> = {
   emptyInput: (sortOrder) => ({ name: "", category: "", iconSlug: null, isVisible: false, sortOrder }),
   duplicateInput: (item, _all, sortOrder) => {
     const { id: _id, ...rest } = item;
-    return { ...rest, name: `${item.name} (copy)`, isVisible: false, sortOrder };
+    return { ...rest, name: copyName(item.name, SKILL_NAME_MAX), isVisible: false, sortOrder };
   },
   rowTitle: (s) => s.name,
   // ListEditor has no grouping hook and types.ts is out of scope: category is the row subtitle.
