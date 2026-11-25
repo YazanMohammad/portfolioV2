@@ -39,6 +39,10 @@ describe("profile copy", () => {
     expect(text).not.toMatch(/\b(RFP|tender|OCR)\b/i);
   });
 
+  it("has a static hero heading",() => {
+    expect(siteCopy.hero.heading).toBe("AI engineer who builds software for teams");
+  });
+
   it("starts the hero buttons with a button verb", () => {
     expect(siteCopy.hero.primary).toMatch(VERBS);
     expect(siteCopy.hero.secondary).toMatch(VERBS);

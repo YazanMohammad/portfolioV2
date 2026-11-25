@@ -19,6 +19,7 @@ export const siteCopy = {
     contact: "Contact",
   },
   hero: {
+    heading: "AI engineer who builds software for teams",
     primary: "See my work",
     secondary: "Download CV",
     emailLabel: "Email me",
