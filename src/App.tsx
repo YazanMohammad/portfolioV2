@@ -6,6 +6,9 @@ import { AdminLayout } from "@/components/admin/AdminLayout";
 import { makeQueryClient } from "@/lib/admin/queries";
 import AdminLogin from "@/pages/admin/login";
 import Projects from "@/pages/admin/projects";
+import Skills from "@/pages/admin/skills";
+import Education from "@/pages/admin/education";
+import Experience from "@/pages/admin/experience";
 
 function Placeholder() {
   return (
@@ -18,9 +21,6 @@ function Placeholder() {
 const stub = (label: string): ComponentType => () => <p>{label}</p>;
 const Dashboard = stub("Dashboard");
 const Profile = stub("Profile");
-const Experience = stub("Experience");
-const Education = stub("Education");
-const Skills = stub("Skills");
 const Messages = stub("Messages");
 
 function AdminRoute({ page: Page }: { page: ComponentType }): ReactNode {
