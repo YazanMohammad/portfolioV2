@@ -7,6 +7,7 @@ import { MarkdownEditor } from "../form/MarkdownEditor";
 import { TagsInput, TAG_MAX_COUNT } from "../form/TagsInput";
 import { fieldError, fieldId } from "../form/input-utils";
 import type { CollectionConfig } from "../list/types";
+import { copyName } from "./format";
 
 // Limits come from the shared ProjectInput schema (zod 3 introspection), not literals.
 const shape = ProjectInput.innerType().shape;
@@ -14,7 +15,6 @@ const maxOf = (checks: readonly { kind: string; value?: unknown }[]) =>
   Number(checks.find((c) => c.kind === "max")?.value);
 export const SLUG_MAX = maxOf(shape.slug._def.checks);
 export const TITLE_MAX = maxOf(shape.title._def.checks);
-const TITLE_COPY_SUFFIX = " (copy)";
 
 export function slugify(title: string): string {
   return title
@@ -138,7 +138,7 @@ export const projectsConfig: CollectionConfig<Project, ProjectInput> = {
     const { id: _id, ...rest } = item;
     return {
       ...rest,
-      title: `${item.title.slice(0, TITLE_MAX - TITLE_COPY_SUFFIX.length).trimEnd()}${TITLE_COPY_SUFFIX}`,
+      title: copyName(item.title, TITLE_MAX),
       slug: uniqueSlug(item.slug, all),
       imageKey: null,
       imageAlt: null,

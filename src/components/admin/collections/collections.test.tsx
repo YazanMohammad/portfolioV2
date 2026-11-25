@@ -190,6 +190,16 @@ describe("duplicate within schema limits", () => {
     expect(copyName("a".repeat(20) + "  ", 20)).toHaveLength(20);
     expect(copyName("x".repeat(60), 50)).toBe("x".repeat(43) + " (copy)");
   });
+  it("copyName never leaves a lone surrogate", () => {
+    const t = copyName("t".repeat(92) + "\u{1F600}" + "t".repeat(6), 100);
+    expect(t).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/);
+    expect(t.length).toBeLessThanOrEqual(100);
+    expect(copyName("e" + "\u0301".repeat(30), 10)).not.toMatch(/\u0301/);
+  });
+  it("copyName keeps a whole emoji that fits", () => {
+    expect(copyName("ab\u{1F600}", 50)).toBe("ab\u{1F600} (copy)");
+    expect(copyName("t".repeat(91) + "\u{1F600}", 100)).toBe("t".repeat(91) + "\u{1F600} (copy)");
+  });
   it("duplicate of a max-length position stays within 100", () => {
     const d = experienceConfig.duplicateInput(exp({ position: "p".repeat(100) }), [], 1);
     expect(d.position.length).toBeLessThanOrEqual(100);

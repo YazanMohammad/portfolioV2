@@ -103,6 +103,11 @@ describe("duplicate limits", () => {
     expect(dup.slug).not.toContain("--");
     expect(dup.slug.length).toBeLessThanOrEqual(SLUG_MAX);
   });
+  it("duplicate title never splits a surrogate pair", () => {
+    const dup = projectsConfig.duplicateInput(project({ title: "t".repeat(92) + "\u{1F600}" + "t".repeat(6) }), [], 1);
+    expect(dup.title).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/);
+    expect(dup.title.length).toBeLessThanOrEqual(TITLE_MAX);
+  });
   it("duplicate of a max-length title stays within the limit", () => {
     const dup = projectsConfig.duplicateInput(project({ title: "t".repeat(TITLE_MAX) }), [], 1);
     expect(dup.title.length).toBeLessThanOrEqual(TITLE_MAX);
