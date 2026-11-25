@@ -58,8 +58,37 @@ shots/
 playwright-report/
 test-results/
 
-# taste-skill kit: full local copy for the design scripts; only files the page uses are committed (public-site Task 13 un-ignores them)
-/public/assets/
+# taste-skill kit: full local copy for the design scripts; only the files the site loads are tracked (allowlist below)
+/public/assets/**
+!/public/assets/system.js
+!/public/assets/system.css
+!/public/assets/ui/
+/public/assets/ui/**
+!/public/assets/ui/ui.js
+!/public/assets/ui/base.css
+!/public/assets/ui/cards.css
+!/public/assets/motion/
+/public/assets/motion/**
+!/public/assets/motion/motion.js
+!/public/assets/motion/motion.css
+!/public/assets/backgrounds/
+/public/assets/backgrounds/**
+!/public/assets/backgrounds/backgrounds.css
+!/public/assets/layout/
+/public/assets/layout/**
+!/public/assets/layout/layout.js
+!/public/assets/layout/layout.css
+!/public/assets/icons/
+/public/assets/icons/**
+!/public/assets/icons/icon.css
+!/public/assets/moments/
+/public/assets/moments/**
+!/public/assets/moments/moments.js
+!/public/assets/moments/lib.js
+!/public/assets/moments/letters-assemble/
+/public/assets/moments/letters-assemble/**
+!/public/assets/moments/letters-assemble/moment.js
+!/public/assets/moments/letters-assemble/moment.css
 
 # taste-skill run state (gate), not source
 /.taste-skill/gate.json
