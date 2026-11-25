@@ -71,3 +71,32 @@ describe("default uploader", () => {
     expect((error as Error).message).not.toContain("\n");
   });
 });
+
+describe("seed copy (user approved texts)", () => {
+  const intern = () => seedExperience.find((row) => row.position === "Software Engineering Intern")!;
+  const fallback = async () => (await import("../../src/content/fallback.json")).default as any;
+  it("uses the plain intern bullets and project copy", () => {
+    expect(intern().bullets).toContain("Worked on the backend and made slow database queries faster.");
+    expect(intern().bullets).toContain("Worked with the team on UI changes.");
+    expect(intern().company).toBe("Xocialive");
+    const chat = seedProjects.find((p) => p.slug === "chat-app")!;
+    const ttt = seedProjects.find((p) => p.slug === "tic-tac-toe")!;
+    expect(chat.summary).toBe("A real-time chat app. React frontend, ASP.NET Core backend, SignalR for live messages.");
+    expect(ttt.summary).toBe("A Tic-Tac-Toe game in React. It detects wins and draws and works on phones.");
+    expect(ttt.technologies).toEqual(["React.JS"]);
+  });
+  it("fallback.json carries the same copy", async () => {
+    const fb = await fallback();
+    const text = JSON.stringify(fb);
+    for (const old of ["Assisted in backend", "Collaborated with a team", "Full-stack real-time", "interactive Tic-Tac-Toe", "State Management"]) {
+      expect(text).not.toContain(old);
+    }
+    const ttt = fb.projects.find((p: any) => p.slug === "tic-tac-toe");
+    expect(ttt.summary).toBe(seedProjects.find((p) => p.slug === "tic-tac-toe")!.summary);
+    expect(ttt.technologies).toEqual(["React.JS"]);
+    expect(fb.projects.find((p: any) => p.slug === "chat-app").summary)
+      .toBe(seedProjects.find((p) => p.slug === "chat-app")!.summary);
+    const bullets = fb.experience.find((e: any) => e.position === "Software Engineering Intern").bullets;
+    expect(bullets).toEqual(intern().bullets);
+  });
+});

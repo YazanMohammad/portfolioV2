@@ -36,8 +36,8 @@ export const seedExperience: ExperienceInput[] = [
     startDate: "2024-09", endDate: "2025-01", current: false,
     bullets: [
       "Developed and maintained web applications using React.JS, ASP.NET Core, and MS SQL Server.",
-      "Assisted in backend development, optimizing database queries for improved performance.",
-      "Collaborated with a team to enhance UI/UX for a seamless user experience.",
+      "Worked on the backend and made slow database queries faster.",
+      "Worked with the team on UI changes.",
     ], isVisible: true, sortOrder: 2 },
 ];
 
@@ -54,15 +54,15 @@ export const seedProjects: ProjectInput[] = [
     liveUrl: "https://www.yznmoh.com/", githubUrl: "https://github.com/YazanMohammad/portfolio",
     imageKey: null, imageAlt: null, featured: true, isVisible: true, sortOrder: 1 },
   { slug: "chat-app", title: "Chat App",
-    summary: "Full-stack real-time chat application. React frontend with ASP.NET Core backend and SignalR for low-latency bidirectional communication.",
+    summary: "A real-time chat app. React frontend, ASP.NET Core backend, SignalR for live messages.",
     body: "", role: null, category: "Full Stack",
     technologies: ["React.JS", "ASP.NET Core", "SignalR", "C#"],
     liveUrl: "https://chat-app-by-me.vercel.app/", githubUrl: "https://github.com/YazanMohammad/ChatApp",
     imageKey: null, imageAlt: null, featured: true, isVisible: true, sortOrder: 2 },
   { slug: "tic-tac-toe", title: "Tic-Tac-Toe",
-    summary: "An interactive Tic-Tac-Toe game with clean state management, win detection logic and a fully responsive UI.",
+    summary: "A Tic-Tac-Toe game in React. It detects wins and draws and works on phones.",
     body: "", role: null, category: "Web Development",
-    technologies: ["React.JS", "State Management"],
+    technologies: ["React.JS"],
     liveUrl: null, githubUrl: null, imageKey: null, imageAlt: null, featured: false, isVisible: true, sortOrder: 3 },
 ];
 

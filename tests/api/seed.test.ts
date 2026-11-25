@@ -6,8 +6,10 @@ import {
   adminSessions, education, experience, loginAttempts, messages, profile, projects, siteState, skills,
 } from "../../db/schema";
 import { runSeed } from "../../db/seed";
-import { CV_SOURCE_URL, seedEducation, seedExperience, seedSkills } from "../../db/seed-data";
+import { CV_SOURCE_URL, seedEducation, seedExperience, seedProfile, seedProjects, seedSkills } from "../../db/seed-data";
 import content from "../../netlify/functions/content";
+import { toEducation, toExperience, educationToRow, experienceToRow, profileToRow, projectToRow, skillToRow } from "../../server/mappers";
+import { touchLastSaved } from "../../server/last-saved";
 import { createSession } from "../../server/sessions";
 import {
   EducationInput, ExperienceInput, ProfileInput, ProjectInput, SkillInput, type PublicContent,
@@ -70,6 +72,11 @@ describeDb("seed script (real db)", () => {
     await runSeed({ force: false, ...seedOptions });
     await db.update(profile).set({ name: "Changed" });
     await db.delete(skills).where(eq(skills.name, "Git"));
+    await db.update(projects).set({ title: "Changed" });
+    await db.update(experience).set({ position: "Changed" });
+    await db.update(education).set({ degree: "Changed" });
+    await touchLastSaved();
+    expect(await rows(siteState)).toBe(1);
     await db.insert(messages).values({ name: "A", email: "a@example.com", message: "hi" });
     await db.insert(loginAttempts).values({ ipHash: "h", success: false });
     await createSession();
@@ -80,6 +87,28 @@ describeDb("seed script (real db)", () => {
     expect(await rows(loginAttempts)).toBe(1);
     expect(await rows(adminSessions)).toBe(1);
     expect(await rows(siteState)).toBe(0);
+    expect((await db.select().from(projects)).some((r) => r.title === "Changed")).toBe(false);
+    expect((await db.select().from(experience)).some((r) => r.position === "Changed")).toBe(false);
+    expect((await db.select().from(education)).some((r) => r.degree === "Changed")).toBe(false);
+    expect((await db.select().from(messages))[0].message).toBe("hi");
+  });
+
+  it("a plain run refuses when any content table has a row and deletes nothing", async () => {
+    const tables = [profile, projects, experience, education, skills, siteState];
+    for (const table of tables) {
+      await resetDb();
+      if (table === profile) await db.insert(profile).values({ id: 1, ...profileToRow(ProfileInput.parse({ ...seedProfile, cvKey: null })) });
+      else if (table === projects) await db.insert(projects).values(projectToRow(ProjectInput.parse({ ...seedProjects[0], imageKey: null, imageAlt: null })));
+      else if (table === experience) await db.insert(experience).values(experienceToRow(ExperienceInput.parse(seedExperience[0])));
+      else if (table === education) await db.insert(education).values(educationToRow(EducationInput.parse(seedEducation[0])));
+      else if (table === skills) await db.insert(skills).values(skillToRow(SkillInput.parse(seedSkills[0])));
+      else await touchLastSaved();
+      const before = await Promise.all(tables.map(rows));
+      uploadFile.mockClear();
+      expect(await runSeed({ force: false, ...seedOptions })).toEqual({ skipped: true });
+      expect(uploadFile).not.toHaveBeenCalled();
+      expect(await Promise.all(tables.map(rows))).toEqual(before);
+    }
   });
 
   it("unreachable CV leaves cvKey null and still seeds", async () => {
@@ -129,6 +158,7 @@ describeDb("seed script (real db)", () => {
     expect((await db.select().from(profile))[0].cvKey).toBeNull();
     const warned = (console.warn as unknown as ReturnType<typeof vi.fn>).mock.calls.flat().join("\n");
     expect(warned).toContain("BLOBS_SITE_ID");
+    expect(warned.match(/Blobs are not configured/g)).toHaveLength(1);
   });
 
   it("seeded content passes the shared input schemas", async () => {
@@ -136,9 +166,9 @@ describeDb("seed script (real db)", () => {
     const [p] = await db.select().from(profile);
     expect(ProfileInput.safeParse(p).success).toBe(true);
     for (const row of await db.select().from(projects)) expect(ProjectInput.safeParse(row).success).toBe(true);
-    for (const row of seedExperience) expect(ExperienceInput.safeParse(row).success).toBe(true);
-    for (const row of seedEducation) expect(EducationInput.safeParse(row).success).toBe(true);
-    for (const row of seedSkills) expect(SkillInput.safeParse(row).success).toBe(true);
+    for (const row of (await db.select().from(experience)).map(toExperience)) expect(ExperienceInput.safeParse(row).success).toBe(true);
+    for (const row of (await db.select().from(education)).map(toEducation)) expect(EducationInput.safeParse(row).success).toBe(true);
+    for (const row of await db.select().from(skills)) expect(SkillInput.safeParse(row).success).toBe(true);
   });
 
   it("the public content function returns the seeded profile and three projects", async () => {

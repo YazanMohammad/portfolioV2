@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { count } from "drizzle-orm";
 import { db } from "./client";
 import { loadRootEnv } from "./load-env";
 import { education, experience, profile, projects, siteState, skills } from "./schema";
@@ -19,11 +20,11 @@ type UploadFile = (bytes: Uint8Array, ext: string, contentType: string) => Promi
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
 // Blobs need a site ID and token locally; inside Netlify the runtime supplies them.
+const blobsUnavailable = () => !(process.env.BLOBS_SITE_ID && process.env.BLOBS_TOKEN) && !process.env.NETLIFY;
+const BLOBS_MESSAGE = "Blobs are not configured: set BLOBS_SITE_ID and BLOBS_TOKEN to upload files.";
+
 export const defaultUploadFile: UploadFile = async (bytes, ext, contentType) => {
-  const configured = Boolean(process.env.BLOBS_SITE_ID && process.env.BLOBS_TOKEN);
-  if (!configured && !process.env.NETLIFY) {
-    throw new Error("Blobs are not configured: set BLOBS_SITE_ID and BLOBS_TOKEN to upload files.");
-  }
+  if (blobsUnavailable()) throw new Error(BLOBS_MESSAGE);
   return saveFile(bytes, ext, contentType);
 };
 
@@ -59,16 +60,23 @@ async function storeCv(fetchCv: typeof fetch, upload: UploadFile): Promise<strin
 export async function runSeed(opts: {
   force: boolean; fetchCv?: typeof fetch; uploadFile?: UploadFile;
 }): Promise<{ skipped: boolean }> {
-  const existing = await db.select({ id: profile.id }).from(profile).limit(1);
-  if (existing.length > 0 && !opts.force) {
-    console.log("Seed skipped: a profile already exists. Run with --force to replace the content.");
-    return { skipped: true };
+  if (!opts.force) {
+    // Any content row (not only the profile) means the site has data a plain run must not touch.
+    for (const table of [profile, projects, experience, education, skills, siteState]) {
+      if ((await db.select({ n: count() }).from(table))[0].n > 0) {
+        console.log("Seed skipped: content already exists. Run with --force to replace the content.");
+        return { skipped: true };
+      }
+    }
   }
   const upload = opts.uploadFile ?? defaultUploadFile;
-  const cvKey = await storeCv(opts.fetchCv ?? fetch, upload);
+  // With the default uploader and no Blobs config nothing can be stored: say so once and skip the downloads.
+  const noBlobs = !opts.uploadFile && blobsUnavailable();
+  if (noBlobs) console.warn(`Warning: CV and images not stored. ${BLOBS_MESSAGE}`);
+  const cvKey = noBlobs ? null : await storeCv(opts.fetchCv ?? fetch, upload);
   const projectRows = [];
   for (const project of seedProjects) {
-    const imageKey = await storeImage(project.slug, upload);
+    const imageKey = noBlobs ? null : await storeImage(project.slug, upload);
     projectRows.push(projectToRow(ProjectInput.parse({
       ...project, imageKey, imageAlt: imageKey ? `Screenshot of ${project.title}` : null,
     })));
