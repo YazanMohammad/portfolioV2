@@ -1,0 +1,25 @@
+{
+ "palettes": [
+  "blue-black-cornflower"
+ ],
+ "types": [
+  "instrument"
+ ],
+ "dealt": [
+  "instrument",
+  "chivo",
+  "gabarito"
+ ],
+ "moments": [
+  {
+   "id": "counter-rolls",
+   "at": "2026-11-25T15:57:43.733Z",
+   "seed": "80e959a7"
+  },
+  {
+   "id": "letters-assemble",
+   "at": "2026-11-25T15:57:53.210Z",
+   "seed": "96960d99"
+  }
+ ]
+}

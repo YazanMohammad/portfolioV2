@@ -1,5 +1,5 @@
 Kind: software
-Deal: (not dealt yet; Task 3 runs deal.mjs, start.mjs, moments.mjs)
+Deal: hero collage (--has ui) · palette blue-black-cornflower (near-black ground and one sky-blue accent: the editor room an AI and software engineer works in) · type instrument (Instrument Sans + DM Mono, self-hosted) · radius sharp · nav nav-cards (dealt again from nav-mega: one page, five links; panel cards are app fragments) · footer footer-dark (dealt again from footer-statement: tech only) · close close-type · rhythm space · buttons arrow · mark arc · moment letters-assemble (dealt again from counter-rolls: no figures allowed). Full record: deal.md.
 
 # Brief
 
@@ -48,3 +48,14 @@ experience and education: timeline from the database.
 skills: list, no levels.
 about: PROFILE_ABOUT.
 contact: form plus email line.
+
+
+# Screens (one line per section)
+
+- hero: collage hero. Idea: what he is, where, open to work. Picture: use, the `app-frame`-style window showing a project's live HTML UI. Screens: 1. Main action "See my work".
+- work: selected work (app-frame, `cards.md`). Idea: three real projects, the first big in one app window, the rest as open cards. Picture: use (UI from the project's own screenshots/HTML, no stock). Screens: 2.
+- timeline: experience and education. Idea: one internship and one degree. Picture: type (the dated rows themselves). Screens: 1. Calm section after two visual ones.
+- skills: skills. Idea: tool icons by group, no levels. Picture: parts (real tool icons). Screens: 1.
+- about: about. Idea: PROFILE_ABOUT in three short paragraphs. Picture: slot (a portrait frame for a photo he supplies later, hidden until uploaded; no stand-in face). Screens: 1.
+- contact (in the close, `footer.closing` with close-type): form plus email line. Picture: the big button/name set wide. Screens: 1.
+- Moment: `letters-assemble` needs a statement of 2 to 5 words set very large. Held by the close's h2 on scroll; the h2 copy is a decision for the build task (open concern: the current heading is the single word "Contact").
