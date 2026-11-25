@@ -24,10 +24,15 @@ export function renderWithProviders(
     const full = useSyncExternalStore(subscribe, () => current);
     return [full.split("?")[0], navigate] as [string, (to: string) => void];
   };
+  const searchHook = () => {
+    const full = useSyncExternalStore(subscribe, () => current);
+    const i = full.indexOf("?");
+    return i === -1 ? "" : full.slice(i + 1);
+  };
   const queryClient = makeQueryClient(navigate);
   const result = render(
     <QueryClientProvider client={queryClient}>
-      <Router hook={routerHook}>
+      <Router hook={routerHook} searchHook={searchHook}>
         {ui}
         <Toaster />
       </Router>

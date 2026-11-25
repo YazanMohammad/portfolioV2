@@ -23,7 +23,6 @@ describe("AdminLogin", () => {
     vi.mocked(apiGet).mockReset();
     vi.mocked(apiSend).mockReset();
     vi.mocked(apiGet).mockRejectedValue(new ApiRequestError("Sign in required", 401, "unauthorized"));
-    window.history.replaceState(null, "", "/admin");
   });
 
   it('wrong password shows "Wrong password."', async () => {
@@ -52,7 +51,6 @@ describe("AdminLogin", () => {
   });
 
   it('?expired=1 shows "Your session ended. Log in again."', async () => {
-    window.history.replaceState(null, "", "/admin?expired=1");
     renderWithProviders(<AdminLogin />, { path: "/admin?expired=1" });
     expect(await screen.findByRole("alert")).toHaveTextContent("Your session ended. Log in again.");
   });

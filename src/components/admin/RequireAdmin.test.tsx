@@ -3,6 +3,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/test/render";
 import { RequireAdmin } from "./RequireAdmin";
+import { useQueryClient } from "@tanstack/react-query";
 import { useSaveProfile } from "@/lib/admin/queries";
 
 vi.mock("@/lib/api", async () => {
@@ -18,6 +19,11 @@ function SaveChild() {
   return (
     <button onClick={() => save.mutate({} as never)}>Save now</button>
   );
+}
+
+function RefetchChild() {
+  const qc = useQueryClient();
+  return <button onClick={() => void qc.refetchQueries({ queryKey: ["auth", "me"] })}>Refetch</button>;
 }
 
 describe("RequireAdmin", () => {
@@ -65,5 +71,17 @@ describe("RequireAdmin", () => {
     // the guard must not overwrite the expired redirect
     await new Promise((r) => setTimeout(r, 20));
     expect(location()).toBe("/admin?expired=1");
+  });
+
+  it("a 401 on auth/me refetch redirects", async () => {
+    vi.mocked(apiGet).mockResolvedValueOnce({ authenticated: true });
+    vi.mocked(apiGet).mockRejectedValue(unauthorized());
+    const { location } = renderWithProviders(
+      <RequireAdmin><p>Secret</p><RefetchChild /></RequireAdmin>,
+      { path: "/admin/dashboard" },
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "Refetch" }));
+    await waitFor(() => expect(location()).toBe("/admin?expired=1"));
+    expect(screen.queryByText("Secret")).not.toBeInTheDocument();
   });
 });
