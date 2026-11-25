@@ -131,6 +131,30 @@ describe("TagsInput limits and focus", () => {
   });
 });
 
+describe("MonthYearField reset of partial state", () => {
+  const run = async (pick: "month" | "year") => {
+    let reset: () => void = () => {};
+    render(
+      <Harness defaults={{ d: null }}>
+        {(f) => {
+          reset = () => f.reset({ d: null });
+          return <MonthYearField form={f} name="d" label="Start" />;
+        }}
+      </Harness>,
+    );
+    if (pick === "month") await userEvent.selectOptions(screen.getByLabelText("Start month"), "09");
+    else await userEvent.selectOptions(screen.getByLabelText("Start year"), "2024");
+    expect(val().d).toBeNull();
+    await act(async () => reset());
+    await waitFor(() => {
+      expect(screen.getByLabelText("Start month")).toHaveValue("");
+      expect(screen.getByLabelText("Start year")).toHaveValue("");
+    });
+  };
+  it("month-only partial then reset to null clears the month", () => run("month"));
+  it("year-only partial then reset to null clears the year", () => run("year"));
+});
+
 describe("MonthYearField sync", () => {
   it("external reset to null clears the shown date", async () => {
     let reset: () => void = () => {};

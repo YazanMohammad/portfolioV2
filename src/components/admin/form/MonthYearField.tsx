@@ -28,6 +28,17 @@ export function MonthYearField({
       setPartial({ year: "", month: "" });
     }
   }, [value]);
+  // form.reset() (and external setValue on this field) notify watchers even when the value
+  // stays null, which the value effect above cannot see. Our own writes are flagged and skipped,
+  // so mid-edit typing is never cleared and there is no feedback loop.
+  const selfWrite = useRef(false);
+  useEffect(() => {
+    const sub = form.watch((_values: unknown, info: { name?: string }) => {
+      if (selfWrite.current) return;
+      if (info.name === undefined || info.name === name) setPartial({ year: "", month: "" });
+    });
+    return () => sub.unsubscribe();
+  }, [form, name]);
   const [year, month] = value ? value.split("-") : [partial.year, partial.month];
   const id = fieldId(name);
   const error = fieldError(form, name);
@@ -39,7 +50,12 @@ export function MonthYearField({
     const next = y && m ? (`${y}-${m}` as YearMonth) : null;
     written.current = next;
     setPartial(next ? { year: "", month: "" } : { year: y, month: m });
-    form.setValue(name, next, { shouldDirty: true, shouldValidate: true });
+    selfWrite.current = true;
+    try {
+      form.setValue(name, next, { shouldDirty: true, shouldValidate: true });
+    } finally {
+      selfWrite.current = false;
+    }
   };
   return (
     <div className="space-y-1">
