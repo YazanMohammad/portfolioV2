@@ -20,7 +20,7 @@ function Placeholder() {
 
 const stub = (label: string): ComponentType => () => <p>{label}</p>;
 const Dashboard = stub("Dashboard");
-const Profile = stub("Profile");
+import Profile from "@/pages/admin/profile";
 const Messages = stub("Messages");
 
 function AdminRoute({ page: Page }: { page: ComponentType }): ReactNode {
