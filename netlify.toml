@@ -1,12 +1,9 @@
 [build]
-  command   = "pnpm install && PORT=3000 BASE_PATH=/ pnpm --filter @workspace/portfolio run build"
-  publish   = "artifacts/portfolio/dist/public"
+  command = "pnpm install --frozen-lockfile && pnpm build"
+  publish = "dist"
 
 [build.environment]
-  NODE_VERSION = "20"
-  PORT         = "3000"
-  BASE_PATH    = "/"
-  PNPM_FLAGS   = "--no-frozen-lockfile"
+  NODE_VERSION = "22"
 
 [[redirects]]
   from   = "/*"
