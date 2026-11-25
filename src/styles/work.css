@@ -34,6 +34,10 @@
    - the list pane holds the only title, summary and links, so it is never cut (252px) or hidden:
      from 1023px down the panes stack (list on top, the open item under it), the phone keeps both. */
 .project-window.app.ui { --u-bg: var(--surface); }
+/* the kit's .fill is flex: 1 1 0 with min-height: 0 (system.css), so it takes only the room its siblings
+   leave; with the panes clipping (overflow: hidden) a full screen left it 2px high and hid the project.
+   Its floor is its own content (min-height: auto), so it grows into the screen but never below it. */
+.project-window.app.ui.fill { min-height: auto; }
 .project-window__text { display: grid; gap: var(--s-3, 12px); align-content: start; padding: var(--s-6, 32px) var(--s-6, 32px) calc(var(--s-6, 32px) + 64px); font-size: var(--t-body, 16px); line-height: 1.5; }
 .project-window .app__pane--open { display: flex; flex-direction: column; }
 .project-window .app__pane--open > .project-frame { flex: 1 0 auto; border-radius: 0; }
@@ -73,4 +77,4 @@
 .project-links { display: flex; flex-wrap: wrap; gap: var(--s-2, 8px) var(--s-5, 20px); }
 /* a long host (github.com/owner/repo) wraps on a phone instead of running past the pane */
 .project-links > .link { max-width: 100%; overflow-wrap: anywhere; }
-.work-more { margin: var(--s-8, 64px) 0 0; }
+.work-more { margin: 0; }

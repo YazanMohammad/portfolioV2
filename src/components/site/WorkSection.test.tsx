@@ -5,6 +5,8 @@ import fallback from "@/content/fallback.json";
 import { fileUrl } from "@/lib/api";
 import { WorkSection } from "./WorkSection";
 import { ProjectFrame } from "./ProjectFrame";
+import { readFileSync } from "node:fs";
+const workCss = readFileSync("src/styles/work.css", "utf8");
 
 const base = (fallback as unknown as PublicContent).projects[0] as ProjectCardData;
 let n = 0;
@@ -124,6 +126,31 @@ describe("WorkSection", () => {
     expect(card.lastElementChild).toBe(panel);
     expect(panel.querySelector(":scope > .frame > img.frame__img")).not.toBeNull();
     expect(card.matches(".card--open:not(.m-nolift)")).toBe(true);
+  });
+
+  it("is two screens of kit groups when there are more projects, the window in the first", () => {
+    const { container } = render(<WorkSection projects={[make({ title: "Big" }), make({ title: "One", featured: false })]} />);
+    const section = container.querySelector("section#work")!;
+    expect(section).toHaveClass("g2");
+    const groups = section.querySelectorAll(":scope > .wrap > .group");
+    expect(groups).toHaveLength(2);
+    expect(groups[0].querySelector(":scope > .app.fill")).not.toBeNull();
+    expect(groups[1].querySelector(".card--open")).not.toBeNull();
+  });
+
+  it("is one screen with the window alone", () => {
+    const { container } = render(<WorkSection projects={[make()]} />);
+    const section = container.querySelector("section#work")!;
+    expect(section).not.toHaveClass("g2");
+    expect(section.querySelector(":scope > .wrap > .app.fill")).not.toBeNull();
+  });
+
+  // CSS guard (no layout engine): the kit's .fill is flex: 1 1 0 + min-height: 0 and the recipe's panes clip,
+  // so without a content floor the window can shrink to 0 and hide the project.
+  it("window css gives the clipping .fill a content floor", () => {
+    const css = workCss.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(css).toMatch(/\.app > \.app__pane \{[^}]*overflow: hidden/);
+    expect(css).toMatch(/\.project-window\.app\.ui\.fill \{[^}]*min-height: auto/);
   });
 
   it("card has the kit hover hook", () => {
