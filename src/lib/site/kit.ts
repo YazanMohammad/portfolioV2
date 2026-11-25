@@ -14,13 +14,17 @@
 
 type KitModule = { refresh?: () => void; mountAll?: (root?: ParentNode) => unknown };
 
-const URLS = ["/assets/system.js", "/assets/layout/layout.js", "/assets/motion/motion.js", "/assets/moments/moments.js"];
-/* Why not import(url) with @vite-ignore: Vite's dev server rewrites every dynamic import in source (the ignore
-   comment only silences its warning), so the browser asks for /assets/x.js?import. Vite then refuses it
-   ("This file is in /public ... should not be imported from source code") and shows the error overlay.
-   A plain `import()` made inside a Function body is invisible to Vite, so the request stays a plain
-   module request for the unchanged public file, in dev and in the built site alike. */
-const nativeImport = new Function("url", "return import(url)") as (url: string) => Promise<KitModule>;
+declare global {
+  interface Window {
+    __kit?: { modules: KitModule[]; errors: unknown[] };
+  }
+}
+
+const ENTRY = "/kit-entry.js";
+/* Why a script element and not import(): Vite's dev server rewrites every dynamic import in source, then refuses
+   /assets/x.js?import (a /public file). `new Function("return import(url)")` dodged that but needs 'unsafe-eval',
+   which the production CSP forbids. A <script type="module" src="/kit-entry.js"> is a plain request for the
+   unchanged public file (dev and build), needs only script-src 'self', and the entry imports the kit modules. */
 
 let loaded: Promise<KitModule[]> | null = null;
 let warned = false;
@@ -32,9 +36,31 @@ function warnOnce(error: unknown) {
 }
 
 function load(): Promise<KitModule[]> {
-  loaded ??= Promise.all(
-    URLS.map((url) => nativeImport(url).then((m) => m, (e) => (warnOnce(e), {} as KitModule))),
-  );
+  loaded ??= new Promise<KitModule[]>((resolve) => {
+    const script = document.createElement("script");
+    script.type = "module";
+    script.src = ENTRY;
+    script.addEventListener("load", () => {
+      /* the entry awaits its imports after this event; wait for its result */
+      const started = Date.now();
+      const poll = () => {
+        const kit = window.__kit;
+        if (kit) {
+          kit.errors.forEach(warnOnce);
+          resolve(kit.modules);
+        } else if (Date.now() - started > 10000) {
+          warnOnce(new Error("kit entry did not report"));
+          resolve([]);
+        } else setTimeout(poll, 25);
+      };
+      poll();
+    });
+    script.addEventListener("error", () => {
+      warnOnce(new Error(`failed to load ${ENTRY}`));
+      resolve([]);
+    });
+    document.head.appendChild(script);
+  });
   return loaded;
 }
 

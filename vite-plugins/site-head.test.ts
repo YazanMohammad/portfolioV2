@@ -94,3 +94,25 @@ describe("siteHead transformIndexHtml", () => {
     expect(out).not.toMatch(/Download CV/i);
   });
 });
+
+describe("strict CSP (script-src 'self')", () => {
+  const inlineExecutable = (html: string) =>
+    [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(
+      ([, attrs, body]) => !/\bsrc=/.test(attrs ?? "") && !/type="application\/ld\+json"/.test(attrs ?? "") && (body ?? "").trim() !== "",
+    );
+
+  it("emits no inline executable script (only the ld+json data block)", () => {
+    expect(inlineExecutable(transform("https://example.com"))).toEqual([]);
+    expect(template).toContain('<script src="/boot.js"></script>');
+  });
+
+  it("built dist/index.html has none either, when a build exists", () => {
+    let built: string;
+    try {
+      built = readFileSync(path.join(root, "dist/index.html"), "utf8");
+    } catch {
+      return;
+    }
+    expect(inlineExecutable(built)).toEqual([]);
+  });
+});

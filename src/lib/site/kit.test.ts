@@ -20,10 +20,30 @@ describe("setKitEnabled", () => {
 });
 
 describe("refreshKit", () => {
-  it("never rejects when modules fail to load, and warns once", async () => {
+  it("injects one module script (no eval), inits once, then refreshes; warns once on failure", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    await expect(refreshKit()).resolves.toBeUndefined();
-    await expect(refreshKit()).resolves.toBeUndefined();
-    expect(warn.mock.calls.length).toBeLessThanOrEqual(1);
+    const evalSpy = vi.spyOn(globalThis, "Function");
+    const refresh = vi.fn();
+    const mountAll = vi.fn();
+    const append = vi.spyOn(document.head, "appendChild").mockImplementation(((node: Node) => {
+      const el = node as HTMLScriptElement;
+      window.__kit = { modules: [{ refresh, mountAll }, {}], errors: [new Error("one module failed")] };
+      queueMicrotask(() => el.dispatchEvent(new Event("load")));
+      return node;
+    }) as typeof document.head.appendChild);
+
+    await expect(refreshKit()).resolves.toBeUndefined(); // first call: init-once, no refresh
+    expect(refresh).not.toHaveBeenCalled();
+    await expect(refreshKit()).resolves.toBeUndefined(); // second call: refresh + mountAll
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(mountAll).toHaveBeenCalledTimes(1);
+
+    expect(append).toHaveBeenCalledTimes(1);
+    const script = append.mock.calls[0]![0] as HTMLScriptElement;
+    expect(script.tagName).toBe("SCRIPT");
+    expect(script.type).toBe("module");
+    expect(script.getAttribute("src")).toBe("/kit-entry.js");
+    expect(evalSpy).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 });
