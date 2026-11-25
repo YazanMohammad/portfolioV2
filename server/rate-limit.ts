@@ -25,6 +25,11 @@ function lockHash(ipHash: string, seed: number) {
   return sql`SELECT pg_advisory_xact_lock(hashtextextended(${ipHash}::text, ${seed}::bigint))`;
 }
 
+// Housekeeping: rows older than a day are never needed.
+function pruneLoginAttempts(now: Date) {
+  return db.delete(loginAttempts).where(sql`${loginAttempts.createdAt} < ${ts(now)} - interval '1 day'`);
+}
+
 // Reserve-then-verify: every login attempt first stores a failure row, then counts. A parallel
 // burst cannot slip past the limit, and a refused attempt still counts, so hammering stays locked.
 // On a correct password the caller calls markLoginSuccess with the returned attemptId.
@@ -32,8 +37,10 @@ export async function reserveLoginAttempt(
   ipHash: string,
   now: Date = new Date(),
 ): Promise<{ allowed: true; attemptId: number } | { allowed: false; retryAfter: number }> {
-  const [, inserted, recent] = await db.batch([
+  const [, , inserted, recent] = await db.batch([
     db.execute(lockHash(ipHash, 1)),
+    // Prune on every attempt, so a flood of refused attempts cannot grow the table without bound.
+    pruneLoginAttempts(now),
     db.insert(loginAttempts).values({ ipHash, success: false, createdAt: now }).returning({ id: loginAttempts.id }),
     db
       .select({ createdAt: loginAttempts.createdAt })
@@ -59,8 +66,7 @@ export async function markLoginSuccess(ipHash: string, attemptId: number, now: D
     db.update(loginAttempts).set({ success: true })
       .where(and(eq(loginAttempts.id, attemptId), eq(loginAttempts.ipHash, ipHash))),
     db.delete(loginAttempts).where(and(eq(loginAttempts.ipHash, ipHash), eq(loginAttempts.success, false))),
-    // Housekeeping: rows older than a day are never needed.
-    db.delete(loginAttempts).where(sql`${loginAttempts.createdAt} < ${ts(now)} - interval '1 day'`),
+    pruneLoginAttempts(now),
   ]);
 }
 
