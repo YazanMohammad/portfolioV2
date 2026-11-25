@@ -4,10 +4,11 @@ import { messages } from "../../db/schema";
 import send from "../../netlify/functions/messages";
 import { hashIp } from "../../server/ip";
 import { call, resetDb } from "./helpers";
+import { describeDb } from "./describe-db";
 const input = { name: "Person", email: "person@example.com", subject: "Hello", message: "Hello there", website: "" };
 const ip = "203.0.113.11";
 // OWED-DB: do not execute until a disposable branch is independently verified.
-describe.skipIf(!process.env.DATABASE_URL_TEST)("contact messages (real db)", () => {
+describeDb("contact messages (real db)", () => {
   beforeEach(resetDb);
   const submit = (json: unknown = input, origin?: string) => call(send, { method: "POST", path: "/api/messages", json, ip, origin });
   it("stores a valid message with only the hashed IP", async () => {

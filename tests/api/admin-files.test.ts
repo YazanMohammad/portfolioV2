@@ -2,13 +2,14 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "../../db/client";
 import handler from "../../netlify/functions/admin-files";
 import { blobStore, call, loginCookie, purgeSpy, resetDb, seedMinimal } from "./helpers";
+import { describeDb } from "./describe-db";
 
 const PDF = new Uint8Array([...Buffer.from("%PDF-1.7\n"), 1, 2, 3]);
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
 const form = (data: Uint8Array<ArrayBuffer>, name: string) => { const f = new FormData(); f.append("file", new File([data], name)); return f; };
 
 // OWED-DB: explicit opt-in as well as the existing isolated-database safety guard.
-describe.skipIf(process.env.RUN_TASK14_DB_TESTS !== "1" || !process.env.DATABASE_URL_TEST)("OWED-DB admin file upload (real DB)", () => {
+describeDb("OWED-DB admin file upload (real DB)", () => {
   let cookie: string;
   beforeEach(async () => { await resetDb(); await seedMinimal(); cookie = await loginCookie(); });
   const upload = (kind: string, data: FormData) => call(handler, { path: `/api/admin/files?kind=${kind}`, method: "POST", cookie, form: data });

@@ -9,6 +9,7 @@
     "dev:web": "vite",
     "test": "vitest run",
     "test:api": "vitest run --project node tests/api",
+    "test:db": "node tests/api/test-db.mjs",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",

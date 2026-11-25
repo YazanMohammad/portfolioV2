@@ -32,6 +32,7 @@ Local only (in `.env`, never in Netlify): `DATABASE_URL_UNPOOLED` for migrations
 pnpm install --frozen-lockfile
 pnpm build
 pnpm dev        # netlify dev on http://localhost:8888, runs Vite on 5173
+env -u DATABASE_URL pnpm dev   # if your shell already exports DATABASE_URL: netlify dev lets shell vars beat .env
 ```
 
 ## Troubleshooting

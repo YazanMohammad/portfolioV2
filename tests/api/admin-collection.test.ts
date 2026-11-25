@@ -6,6 +6,7 @@ import handler from "../../netlify/functions/admin-collection";
 import projectHandler from "../../netlify/functions/project";
 import { saveFile } from "../../server/blobs";
 import { blobStore, call, loginCookie, purgeSpy, resetDb, seedMinimal } from "./helpers";
+import { describeDb } from "./describe-db";
 
 // OWED-DB: explicit opt-in as well as the existing isolated-database safety guard.
 const inputs = {
@@ -15,7 +16,7 @@ const inputs = {
   skills: { name: "Created", category: "Language", iconSlug: null, isVisible: true, sortOrder: 0 },
 } as const;
 type Name = keyof typeof inputs;
-describe.skipIf(process.env.RUN_TASK13_DB_TESTS !== "1" || !process.env.DATABASE_URL_TEST)("OWED-DB admin collections (real DB)", () => {
+describeDb("OWED-DB admin collections (real DB)", () => {
   let cookie: string;
   const savedAt = new Date("2000-01-01");
   beforeEach(async () => { await resetDb(); await seedMinimal(); cookie = await loginCookie(); await db.insert(siteState).values({ lastSavedAt: savedAt }); });

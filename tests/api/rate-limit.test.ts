@@ -6,6 +6,7 @@ import { loginAttempts, messages } from "../../db/schema";
 import type { MessageInput } from "../../shared";
 import { hashIp } from "../../server/ip";
 import { insertMessageIfAllowed, markLoginSuccess, messageRetryAfter, reserveLoginAttempt } from "../../server/rate-limit";
+import { describeDb } from "./describe-db";
 
 // Runs only against the Neon test branch. Task 10 fills tests/api/setup.ts.
 const TEST_URL = process.env.DATABASE_URL_TEST;
@@ -29,7 +30,7 @@ async function attempt(hash: string, times: number, now: Date): Promise<boolean[
   return allowed;
 }
 
-describe.skipIf(!TEST_URL)("rate limits (real db)", () => {
+describeDb("rate limits (real db)", () => {
   let savedUrl: string | undefined;
 
   beforeAll(() => {

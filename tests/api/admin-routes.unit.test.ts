@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -23,6 +23,7 @@ vi.mock("@netlify/functions", () => ({
   purgeCache: () => { io.touched.push("purgeCache"); throw new Error("Purge used"); },
 }));
 
+import { type FunctionConfig, type ListedRoute, PUBLIC_ROUTES, REDIRECT_ONLY, functionFiles, inventoryProblems } from "./function-inventory";
 import { ADMIN_ROUTES, FOREIGN, HANDLERS, READ_ROUTES, SITE, WRITE_ROUTES, errorCode, label, send } from "./admin-routes";
 
 const COOKIE = "__Host-session";
@@ -56,46 +57,27 @@ async function expectRejected(response: Response, status: number, code: string) 
   expect(response.headers.get("Set-Cookie")).toBeNull();
 }
 
-// Netlify path pattern to a RegExp: ":name" is one path segment.
-function patternToRegExp(pattern: string): RegExp {
-  const source = pattern.split("/").map(part => part.startsWith(":") ? "[^/]+" : part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("/");
-  return new RegExp(`^${source}$`);
-}
-const asList = (value: unknown): string[] => value === undefined ? [] : Array.isArray(value) ? value as string[] : [value as string];
-const isAdminPath = (path: string) => path.includes("/api/admin") || path === "/api/auth/me";
-
 describe("completeness", () => {
   const dir = fileURLToPath(new URL("../../netlify/functions/", import.meta.url));
-  const files = readdirSync(dir).filter(name => name.endsWith(".ts") && !name.endsWith(".test.ts")).sort();
-  const load = async (name: string) => await import(pathToFileURL(dir + name).href) as { config?: { path?: unknown; method?: unknown } };
+  const load = async (name: string) => await import(pathToFileURL(dir + name).href) as { config?: FunctionConfig };
+  const routes: ListedRoute[] = [
+    ...ADMIN_ROUTES.map(route => ({ ...route, admin: true })),
+    ...PUBLIC_ROUTES.map(route => ({ ...route, admin: false })),
+  ];
 
-  it("every function file with an admin path is listed, and every listed file is one", async () => {
-    const adminFiles: string[] = [];
-    for (const name of files) {
-      const paths = asList((await load(name)).config?.path);
-      if (paths.some(isAdminPath)) adminFiles.push(name);
-    }
-    const listed = [...new Set(ADMIN_ROUTES.map(route => route.file))].sort();
-    expect(listed).toEqual(adminFiles.sort());
-    expect(Object.keys(HANDLERS).sort()).toEqual(adminFiles);
+  it("every function file is listed as admin, public or redirect-only, and every config.path is exercised", async () => {
+    const files = functionFiles(dir);
+    const configs: Record<string, FunctionConfig> = {};
+    for (const name of files) configs[name] = (await load(name)).config;
+    expect(inventoryProblems({ files, configs, routes, redirectOnly: Object.keys(REDIRECT_ONLY) })).toEqual([]);
+    expect(Object.keys(HANDLERS).sort()).toEqual([...new Set(ADMIN_ROUTES.map(route => route.file))].sort());
   });
 
-  it("every listed route matches its file's config.path and method", async () => {
-    for (const route of ADMIN_ROUTES) {
-      const { config } = await load(route.file);
-      const pathname = new URL(SITE + route.path).pathname;
-      expect(asList(config?.path).some(pattern => patternToRegExp(pattern).test(pathname)), label(route)).toBe(true);
-      const methods = asList(config?.method);
-      if (methods.length) expect(methods, label(route)).toContain(route.method);
-    }
-  });
-
-  it("every admin config.path pattern is exercised by at least one listed route", async () => {
-    for (const file of Object.keys(HANDLERS)) {
-      const routes = ADMIN_ROUTES.filter(route => route.file === file).map(route => new URL(SITE + route.path).pathname);
-      for (const pattern of asList((await load(file)).config?.path)) {
-        expect(routes.some(path => patternToRegExp(pattern).test(path)), `${file} ${pattern}`).toBe(true);
-      }
+  it("redirect-only functions are wired in netlify.toml", () => {
+    const toml = readFileSync(fileURLToPath(new URL("../../netlify.toml", import.meta.url)), "utf8");
+    for (const [file, from] of Object.entries(REDIRECT_ONLY)) {
+      const to = `/.netlify/functions/${file.replace(/\.ts$/, "")}`;
+      expect(toml, file).toMatch(new RegExp(`from = "${from.replace(/[*]/g, "\\*")}"\\s*\\n\\s*to = "${to}"`));
     }
   });
 

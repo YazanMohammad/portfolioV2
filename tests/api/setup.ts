@@ -1,12 +1,14 @@
 import { expect, vi } from "vitest";
 import { loadRootEnv } from "../../db/load-env";
 import { prepareTestDatabase } from "./db-safety";
+import { dbTestsEnabled } from "./describe-db";
 
 const testPath = expect.getState().testPath?.replaceAll("\\", "/") ?? "";
-if (testPath.includes("/tests/api/") && !testPath.endsWith(".unit.test.ts")) {
+// Same rule as describeDb: nothing is loaded or prepared unless the command opted in with
+// RUN_DB_TESTS=1 (`pnpm test:db`), so a plain `pnpm test` never touches the test branch.
+if (testPath.includes("/tests/api/") && !testPath.endsWith(".unit.test.ts") && process.env.RUN_DB_TESTS === "1") {
   loadRootEnv();
-  const testUrl = process.env.DATABASE_URL_TEST;
-  if (testUrl) {
+  if (dbTestsEnabled(process.env)) {
     prepareTestDatabase(process.env);
     process.env.SITE_ORIGIN = "https://site.test";
     process.env.SESSION_SECRET = Buffer.alloc(32, 7).toString("base64");

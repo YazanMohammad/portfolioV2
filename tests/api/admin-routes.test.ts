@@ -5,6 +5,7 @@ import { adminSessions, education, experience, loginAttempts, messages, profile,
 import { cookieName, createSession } from "../../server/sessions";
 import { ADMIN_ROUTES, FOREIGN, READ_ROUTES, WRITE_ROUTES, errorCode, label, send } from "./admin-routes";
 import { blobStore, loginCookie, purgeSpy, resetDb, seedMinimal } from "./helpers";
+import { describeDb } from "./describe-db";
 
 // OWED-DB: needs the isolated test database. The database-free checks live in admin-routes.unit.test.ts.
 const DAY = 24 * 60 * 60_000;
@@ -19,7 +20,7 @@ async function rowCounts(): Promise<Record<string, number>> {
   return result;
 }
 
-describe.skipIf(!process.env.DATABASE_URL_TEST)("OWED-DB admin routes (real DB)", () => {
+describeDb("OWED-DB admin routes (real DB)", () => {
   let valid: string;
   let expired: string;
   beforeEach(async () => {
@@ -39,7 +40,7 @@ describe.skipIf(!process.env.DATABASE_URL_TEST)("OWED-DB admin routes (real DB)"
 
   it.each(READ_ROUTES.map(route => [label(route), route] as const))("valid session passes the guard: %s", async (_name, route) => {
     const response = await send(route, { cookie: valid });
-    expect([401, 403]).not.toContain(response.status);
+    expect(response.status).toBe(200);
   });
 
   it("no database write happened on rejected requests", async () => {

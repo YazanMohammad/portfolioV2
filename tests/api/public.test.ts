@@ -9,11 +9,12 @@ import notFound from "../../netlify/functions/api-not-found";
 import { saveFile } from "../../server/index";
 import type { PublicContent, PublicProject } from "../../shared/index";
 import { call, CV_KEY, PHOTO_KEY, resetDb, seedMinimal } from "./helpers";
+import { describeDb } from "./describe-db";
 
 const getContent = () => call(content, { path: "/api/content" });
 const body = async (): Promise<PublicContent> => (await getContent()).json();
 
-describe.skipIf(!process.env.DATABASE_URL_TEST)("public read endpoints (real db)", () => {
+describeDb("public read endpoints (real db)", () => {
   beforeEach(async () => { await resetDb(); await seedMinimal(); });
 
   it("content returns profile and visible rows only", async () => {

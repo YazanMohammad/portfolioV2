@@ -4,9 +4,10 @@ import { db } from "../../db/client";
 import { messages, siteState } from "../../db/schema";
 import handler from "../../netlify/functions/admin-messages";
 import { call, loginCookie, purgeSpy, resetDb, seedMinimal } from "./helpers";
+import { describeDb } from "./describe-db";
 
 // OWED-DB: do not execute without separately authorized isolated DB access.
-describe.skipIf(process.env.RUN_TASK12_DB_TESTS !== "1" || !process.env.DATABASE_URL_TEST)("OWED-DB admin messages (real DB)", () => {
+describeDb("OWED-DB admin messages (real DB)", () => {
  let cookie: string;
  let ids: number[];
  const savedAt = new Date("2000-01-01");

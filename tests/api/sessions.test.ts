@@ -7,6 +7,7 @@ import { adminSessions } from "../../db/schema";
 import { adminHandler } from "../../server/handlers";
 import { json } from "../../server/http";
 import { createSession, deleteSession, requireAdmin, validateSession } from "../../server/sessions";
+import { describeDb } from "./describe-db";
 
 // Runs only against the Neon test branch. Task 10 fills tests/api/setup.ts.
 const TEST_URL = process.env.DATABASE_URL_TEST;
@@ -39,7 +40,7 @@ function request(token: string | null, method = "GET", origin?: string): Request
   return new Request(`${ORIGIN}/api/admin/x`, { method, headers });
 }
 
-describe.skipIf(!TEST_URL)("sessions (real db)", () => {
+describeDb("sessions (real db)", () => {
   let savedUrl: string | undefined;
 
   beforeAll(() => {

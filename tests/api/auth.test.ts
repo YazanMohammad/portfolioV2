@@ -5,9 +5,10 @@ import login from "../../netlify/functions/auth-login";
 import logout from "../../netlify/functions/auth-logout";
 import me from "../../netlify/functions/auth-me";
 import { call, resetDb, TEST_PASSWORD } from "./helpers";
+import { describeDb } from "./describe-db";
 
 // OWED-DB: run only after an isolated disposable branch is independently verified.
-describe.skipIf(!process.env.DATABASE_URL_TEST)("auth (real db)", () => {
+describeDb("auth (real db)", () => {
   beforeEach(resetDb);
   const signIn = (password = TEST_PASSWORD, ip = "203.0.113.10", cookie?: string) => call(login, {
     method: "POST", path: "/api/auth/login", json: { password }, ip, cookie,

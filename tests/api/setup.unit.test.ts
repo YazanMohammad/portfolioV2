@@ -9,11 +9,16 @@ vi.mock("../../server/password", () => ({ hashPassword: mocks.hashPassword }));
 vi.mock("./helpers", () => ({ TEST_PASSWORD: "test-password-only", blobStore: mocks.blobStore, purgeSpy: mocks.purgeSpy }));
 const originalPath = expect.getState().testPath;
 
+// Every variable the harness reads is stubbed, so the developer's real .env and shell never matter
+// (loadRootEnv is mocked too).
+const HARNESS_ENV = ["RUN_DB_TESTS", "DATABASE_URL", "DATABASE_URL_UNPOOLED", "DATABASE_URL_TEST", "DATABASE_URL_TEST_UNPOOLED"];
+
 beforeEach(() => {
   vi.resetModules();
   vi.clearAllMocks();
   mocks.blobStore.clear();
-  vi.stubEnv("DATABASE_URL_TEST", undefined);
+  for (const name of HARNESS_ENV) vi.stubEnv(name, undefined);
+  vi.stubEnv("RUN_DB_TESTS", "1");
   vi.stubEnv("DATABASE_URL", "postgres://production.invalid/db");
   vi.stubEnv("SITE_ORIGIN", "https://unchanged.test");
   vi.stubEnv("SESSION_SECRET", "unchanged");
@@ -41,7 +46,26 @@ describe("API harness setup without a database connection", () => {
   });
   it("rejects the production URL before initializing anything", async () => {
     vi.stubEnv("DATABASE_URL_TEST", process.env.DATABASE_URL);
-    await expect(loadSetup()).rejects.toThrow("DATABASE_URL_TEST must differ from DATABASE_URL.");
+    await expect(loadSetup()).rejects.toThrow("Refusing unsafe test database configuration.");
+    expect(mocks.hashPassword).not.toHaveBeenCalled();
+  });
+  it.each([undefined, "", "0", "true"])("without RUN_DB_TESTS=1 (%s) it neither loads .env nor prepares a database", async (flag) => {
+    vi.stubEnv("RUN_DB_TESTS", flag);
+    vi.stubEnv("DATABASE_URL_TEST", "postgres://test.invalid/db");
+    await loadSetup();
+    expect(mocks.loadRootEnv).not.toHaveBeenCalled();
+    expect(process.env.DATABASE_URL).toBe("postgres://production.invalid/db");
+    expect(process.env.SITE_ORIGIN).toBe("https://unchanged.test");
+    expect(mocks.hashPassword).not.toHaveBeenCalled();
+  });
+  it("uses the .env values that loadRootEnv applies (a .env RUN_DB_TESTS=0 turns it off)", async () => {
+    mocks.loadRootEnv.mockImplementationOnce(() => {
+      process.env.DATABASE_URL_TEST = "postgres://test.invalid/db";
+      process.env.RUN_DB_TESTS = "0";
+    });
+    await loadSetup();
+    expect(mocks.loadRootEnv).toHaveBeenCalledOnce();
+    expect(process.env.DATABASE_URL).toBe("postgres://production.invalid/db");
     expect(mocks.hashPassword).not.toHaveBeenCalled();
   });
   it.each(["C:/repo/server/http.test.ts", "C:\\repo\\tests\\api\\public.unit.test.ts"])("leaves %s isolated", async (path) => {

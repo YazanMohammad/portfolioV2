@@ -5,9 +5,10 @@ import handler from "../../netlify/functions/admin-profile";
 import { saveFile } from "../../server/blobs";
 import type { ProfileInput } from "../../shared/index";
 import { blobStore, call, CV_KEY, loginCookie, PHOTO_KEY, purgeSpy, resetDb, seedMinimal } from "./helpers";
+import { describeDb } from "./describe-db";
 
 // OWED-DB: explicit opt-in as well as the existing isolated-database safety guard.
-describe.skipIf(process.env.RUN_TASK12_DB_TESTS !== "1" || !process.env.DATABASE_URL_TEST)("OWED-DB admin profile (real DB)", () => {
+describeDb("OWED-DB admin profile (real DB)", () => {
  let cookie: string;
  beforeEach(async () => { await resetDb(); await seedMinimal(); cookie = await loginCookie(); });
  const get = () => call(handler, { path: "/api/admin/profile", cookie });

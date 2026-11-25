@@ -8,6 +8,7 @@ import { afterEach, expect, test } from "vitest";
 const source = fileURLToPath(new URL("./load-env.ts", import.meta.url));
 const fixtures: string[] = [];
 const key = "PORTFOLIO_ENV_LOADER_TEST";
+const other = "PORTFOLIO_ENV_LOADER_OTHER";
 
 function fixture() {
   expect(existsSync(source), "loadRootEnv implementation exists").toBe(true);
@@ -19,15 +20,16 @@ function fixture() {
   return root;
 }
 
-function run(root: string, existing?: string) {
+function run(root: string, existing?: string, name = key) {
   const env = { ...process.env };
   delete env[key];
-  if (existing !== undefined) env[key] = existing;
+  delete env[other];
+  if (existing !== undefined) env[name] = existing;
   const url = pathToFileURL(join(root, "db/load-env.ts")).href;
   return execFileSync(process.execPath, [
     "--input-type=module",
     "--eval",
-    `import { loadRootEnv } from ${JSON.stringify(url)}; loadRootEnv(); process.stdout.write(process.env.${key} ?? "unset");`,
+    `import { loadRootEnv } from ${JSON.stringify(url)}; loadRootEnv(); process.stdout.write(process.env.${name} ?? "unset");`,
   ], { cwd: join(root, "elsewhere"), env, encoding: "utf8" });
 }
 
@@ -46,8 +48,20 @@ test("loads the repository .env, not the working directory .env", () => {
   expect(run(root)).toBe("repo");
 });
 
-test("keeps an existing environment variable", () => {
+test(".env overrides an inherited environment variable", () => {
   const root = fixture();
   writeFileSync(join(root, ".env"), `${key}=repo\n`);
-  expect(run(root, "existing")).toBe("existing");
+  expect(run(root, "inherited")).toBe("repo");
+});
+
+test("leaves inherited keys that .env does not define untouched", () => {
+  const root = fixture();
+  writeFileSync(join(root, ".env"), `${key}=repo\n`);
+  expect(run(root, "inherited", other)).toBe("inherited");
+});
+
+test("an empty value in .env still overrides", () => {
+  const root = fixture();
+  writeFileSync(join(root, ".env"), `${key}=\n`);
+  expect(run(root, "inherited")).toBe("");
 });

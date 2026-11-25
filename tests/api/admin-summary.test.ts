@@ -4,9 +4,10 @@ import { education, experience, messages, profile, projects, siteState } from ".
 import handler from "../../netlify/functions/admin-summary";
 import { call, loginCookie, resetDb, seedMinimal } from "./helpers";
 import type { AdminSummary } from "../../shared/index";
+import { describeDb } from "./describe-db";
 
 // OWED-DB: explicit opt-in, never inferred from the presence of credentials.
-describe.skipIf(process.env.RUN_TASK12_DB_TESTS !== "1" || !process.env.DATABASE_URL_TEST)("OWED-DB admin summary (real DB)", () => {
+describeDb("OWED-DB admin summary (real DB)", () => {
  let cookie: string;
  beforeEach(async () => { await resetDb(); await seedMinimal(); cookie = await loginCookie(); });
  const get = () => call(handler, { path: "/api/admin/summary", cookie });
