@@ -2,6 +2,7 @@ import { useState, type ComponentType, type ReactNode } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Switch, Route } from "wouter";
 import { RequireAdmin } from "@/components/admin/RequireAdmin";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { makeQueryClient } from "@/lib/admin/queries";
 import AdminLogin from "@/pages/admin/login";
 
@@ -22,11 +23,12 @@ const Education = stub("Education");
 const Skills = stub("Skills");
 const Messages = stub("Messages");
 
-// Task 5 adds AdminLayout around the page here.
 function AdminRoute({ page: Page }: { page: ComponentType }): ReactNode {
   return (
     <RequireAdmin>
-      <Page />
+      <AdminLayout>
+        <Page />
+      </AdminLayout>
     </RequireAdmin>
   );
 }
