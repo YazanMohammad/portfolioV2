@@ -1,0 +1,13 @@
+/* Detail-page containment; spacing, colours and type remain kit-owned. */
+/* Write-ups are variable-length documents, not fixed-height landing screens. */
+main > .project-detail.section { height: auto; min-height: 100svh; }
+main > .project-detail.section > .wrap { height: auto; }
+.project-detail { overflow-wrap: anywhere; }
+.project-facts dd { margin: 0; }
+.project-tags { display: flex; flex-wrap: wrap; gap: var(--s-3); padding: 0; list-style: none; }
+.project-picture { aspect-ratio: 16 / 10; background: var(--surface); border-radius: var(--r-lg); overflow: hidden; }
+.project-picture img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.markdown-code { overflow-x: auto; max-width: 100%; padding: var(--s-4); background: var(--surface); border-radius: var(--r-sm); }
+.markdown { min-width: 0; overflow-wrap: anywhere; }
+.markdown img { max-width: 100%; height: auto; }
+.markdown table { display: block; max-width: 100%; overflow-x: auto; }
