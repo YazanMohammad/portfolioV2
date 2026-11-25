@@ -8,18 +8,25 @@ export function Tags({ items }: { items: string[] }) {
   return <ul className="tags">{items.map((t) => <li key={t}>{t}</li>)}</ul>;
 }
 
-/** Featured project: the large card. */
+/** The project's words: category, title (links to its page), summary, technologies, links. */
+export function ProjectText({ project }: { project: ProjectCardData }) {
+  return (
+    <>
+      <p className="project-card__cat">{project.category}</p>
+      <h3><Link href={`/projects/${project.slug}`}>{project.title}</Link></h3>
+      <p>{project.summary}</p>
+      <Tags items={project.technologies} />
+      <ProjectLinks project={project} />
+    </>
+  );
+}
+
+/** Every project after the first: an open card (kit `.card--open`) holding its picture frame. */
 export function ProjectCard({ project }: { project: ProjectCardData }) {
   return (
-    <article className="project-card">
+    <article className="card card--open span-6 project-card">
       <ProjectFrame project={project} />
-      <div className="project-card__text">
-        <p className="project-card__cat">{project.category}</p>
-        <h3><Link href={`/projects/${project.slug}`}>{project.title}</Link></h3>
-        <p>{project.summary}</p>
-        <Tags items={project.technologies} />
-        <ProjectLinks project={project} />
-      </div>
+      <ProjectText project={project} />
     </article>
   );
 }

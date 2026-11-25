@@ -7,8 +7,9 @@ import { WorkSection } from "./WorkSection";
 import { ProjectFrame } from "./ProjectFrame";
 
 const base = (fallback as unknown as PublicContent).projects[0] as ProjectCardData;
+let n = 0;
 const make = (over: Partial<ProjectCardData> = {}): ProjectCardData => ({
-  ...base, featured: true, imageKey: null, imageAlt: null, liveUrl: null, githubUrl: null, ...over,
+  ...base, id: ++n, featured: true, imageKey: null, imageAlt: null, liveUrl: null, githubUrl: null, ...over,
 });
 
 describe("WorkSection", () => {
@@ -62,12 +63,50 @@ describe("WorkSection", () => {
     expect(r.container.querySelector("ul")).toBeNull();
   });
 
-  it("renders non-featured as rows in order and links to the project page", () => {
+  it("renders non-featured as cards in order and links to the project page", () => {
     const rows = [make({ slug: "one", title: "One", featured: false }), make({ slug: "two", title: "Two", featured: false })];
     const { container } = render(<WorkSection projects={[make({ slug: "portfolio-v1", title: "Big" }), ...rows]} />);
-    const items = container.querySelectorAll(".project-row");
+    const items = container.querySelectorAll(".project-card");
     expect([...items].map((i) => i.querySelector("h3")!.textContent)).toEqual(["One", "Two"]);
     expect(screen.getByRole("link", { name: "Big" })).toHaveAttribute("href", "/projects/portfolio-v1");
     expect(screen.getByRole("link", { name: "Two" })).toHaveAttribute("href", "/projects/two");
+  });
+
+  it("first project renders in the app window", () => {
+    const { container } = render(<WorkSection projects={[make({ slug: "a", title: "Alpha", featured: false }), make({ slug: "b", title: "Beta", featured: true })]} />);
+    const win = container.querySelector(".ui.app.fill")!;
+    expect(win).not.toBeNull();
+    expect(win.querySelectorAll(".app__pane")).toHaveLength(2);
+    expect(within(win as HTMLElement).getByRole("link", { name: "Beta" })).toBeInTheDocument();
+    expect(container.querySelectorAll(".ui.app")).toHaveLength(1);
+  });
+
+  it("first project is the window when none is featured", () => {
+    const { container } = render(<WorkSection projects={[make({ title: "Alpha", featured: false }), make({ title: "Beta", featured: false })]} />);
+    expect(within(container.querySelector(".ui.app")! as HTMLElement).getByRole("link", { name: "Alpha" })).toBeInTheDocument();
+  });
+
+  it("other projects render as cards after it", () => {
+    const { container } = render(<WorkSection projects={[make({ title: "Big" }), make({ title: "One", featured: false }), make({ title: "Two", featured: false })]} />);
+    const cards = container.querySelectorAll(".card.card--open");
+    expect([...cards].map((c) => c.querySelector("h3")!.textContent)).toEqual(["One", "Two"]);
+    const win = container.querySelector(".ui.app")!;
+    expect(win.compareDocumentPosition(cards[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("image sits in a ratio frame", () => {
+    const { container } = render(<WorkSection projects={[make({ imageKey: "k", imageAlt: "x" })]} />);
+    const img = container.querySelector("img")!;
+    expect(img).toHaveClass("frame__img");
+    expect(img.parentElement).toHaveClass("frame");
+    expect(img.parentElement).toHaveClass("project-frame--ratio");
+  });
+
+  it("card has the kit hover hook", () => {
+    const { container } = render(<WorkSection projects={[make(), make({ imageKey: "k", imageAlt: "x", featured: false })]} />);
+    const card = container.querySelector(".card")!;
+    expect(card.querySelector(".frame")).not.toBeNull();
+    expect(card.querySelector("img.frame__img")).not.toBeNull();
+    expect(card).not.toHaveClass("m-nolift");
   });
 });
