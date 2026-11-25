@@ -46,7 +46,9 @@ describe("applyServerError", () => {
     new ApiRequestError("Bad", code === "conflict" ? 409 : 400, code, fields);
   it("server fields map to the matching inputs", () => {
     const setError = vi.fn();
-    const out = applyServerError(err("validation", { title: "Too long", "bullets.2": "Too long" }), setError);
+    const out = applyServerError(err("validation", { title: "Too long", "bullets.2": "Too long" }), setError, {
+      knownFields: ["title", "bullets.2"],
+    });
     expect(setError).toHaveBeenCalledWith("title", { type: "server", message: "Too long" });
     expect(setError).toHaveBeenCalledWith("bullets.2", { type: "server", message: "Too long" });
     expect(out).toBeNull();
@@ -55,14 +57,26 @@ describe("applyServerError", () => {
     const out = applyServerError(err("validation", { nope: "x" }), vi.fn(), { knownFields: ["title"] });
     expect(out).toContain("x");
   });
+  it("unknown field goes to the form message with its key", () => {
+    const setError = vi.fn();
+    const out = applyServerError(err("validation", { nope: "Bad value." }), setError, { knownFields: ["title"] });
+    expect(setError).not.toHaveBeenCalled();
+    expect(out).toBe("nope: Bad value.");
+  });
+  it("nested path not in knownFields goes to the form message", () => {
+    const setError = vi.fn();
+    const out = applyServerError(err("validation", { "bullets.99": "Too long." }), setError, { knownFields: ["bullets"] });
+    expect(setError).not.toHaveBeenCalled();
+    expect(out).toBe("bullets.99: Too long.");
+  });
   it("409 conflict is shown under the slug field", () => {
     const setError = vi.fn();
-    const out = applyServerError(err("conflict"), setError, { conflictField: "slug" });
+    const out = applyServerError(err("conflict"), setError, { conflictField: "slug", knownFields: [] });
     expect(setError).toHaveBeenCalledWith("slug", { type: "server", message: "That address is already used." });
     expect(out).toBeNull();
   });
   it("non-API error returns the generic message", () => {
-    expect(applyServerError(new Error("boom"), vi.fn())).toBe("Could not save. Check your connection and try again.");
+    expect(applyServerError(new Error("boom"), vi.fn(), { knownFields: [] })).toBe("Could not save. Check your connection and try again.");
   });
 });
 
@@ -97,6 +111,19 @@ describe("SaveBar", () => {
     await userEvent.dblClick(screen.getByRole("button", { name: "Save" }));
     expect(onSave).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("button", { name: "Saving…" })).toBeDisabled();
+  });
+  it("save works again after a void onSave", async () => {
+    const onSave = vi.fn();
+    render(
+      <UnsavedProvider>
+        <SaveBar formId="t" dirty saving={false} formError={null} onSave={onSave} onDiscard={() => {}} />
+      </UnsavedProvider>,
+    );
+    const btn = screen.getByRole("button", { name: "Save" });
+    await userEvent.click(btn);
+    await new Promise((r) => setTimeout(r, 5));
+    await userEvent.click(btn);
+    expect(onSave).toHaveBeenCalledTimes(2);
   });
   it("Ctrl+S saves once", () => {
     const onSave = vi.fn();

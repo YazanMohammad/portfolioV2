@@ -6,8 +6,8 @@ const GENERIC = "Could not save. Check your connection and try again.";
 type Options = {
   /** Field that shows the 409 message (usually "slug"). */
   conflictField?: string;
-  /** Names that have an input. Keys outside this list go into the returned form-level message. */
-  knownFields?: readonly string[];
+  /** Full paths that have an input (e.g. "title", "bullets.0"). Keys outside this list go into the returned form-level message. */
+  knownFields: readonly string[];
 };
 
 /** Maps a failed save onto form fields. Returns a form-level message, or null when every error found a field. */
@@ -15,7 +15,7 @@ export function applyServerError(
   err: unknown,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setError: UseFormSetError<any>,
-  opts: Options = {},
+  opts: Options,
 ): string | null {
   if (!(err instanceof ApiRequestError)) return GENERIC;
 
@@ -27,11 +27,10 @@ export function applyServerError(
   if (err.fields && Object.keys(err.fields).length > 0) {
     const loose: string[] = [];
     for (const [path, message] of Object.entries(err.fields)) {
-      const known = !opts.knownFields || opts.knownFields.includes(path) || opts.knownFields.includes(path.split(".")[0]);
-      if (known) setError(path, { type: "server", message });
-      else loose.push(message);
+      if (opts.knownFields.includes(path)) setError(path, { type: "server", message });
+      else loose.push(`${path}: ${message}`);
     }
-    return loose.length ? loose.join(" ") : null;
+    return loose.length ? loose.join("\n") : null;
   }
 
   return err.message || GENERIC;

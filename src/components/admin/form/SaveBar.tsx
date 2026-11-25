@@ -30,6 +30,11 @@ export function SaveBar({ formId, dirty, saving, formError, onSave, onDiscard }:
         if (!savingNow.current) busy.current = false;
       };
       void (result as Promise<unknown>).then(release, release);
+    } else {
+      // Void onSave: release on the next tick unless the caller flipped `saving`.
+      setTimeout(() => {
+        if (!savingNow.current) busy.current = false;
+      }, 0);
     }
   };
 
