@@ -12,6 +12,7 @@ import { ImageDropZone } from "@/components/admin/form/ImageDropZone";
 import { FileField } from "@/components/admin/form/FileField";
 import { HeroPreview } from "@/components/admin/profile/HeroPreview";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
 
 type FormIn = z.input<typeof ProfileInput>;
 
@@ -42,19 +43,30 @@ export default function AdminProfile() {
     defaultValues: query.data ? toForm(query.data) : undefined,
   });
   const { reset } = form;
-  const dirty = form.formState.isDirty;
+  const { isDirty: dirty, isSubmitting } = form.formState;
 
   // Load data when it arrives; never overwrite edits on a background refetch.
   useEffect(() => {
-    if (query.data && !form.formState.isDirty) reset(toForm(query.data));
+    // A post-submit edit can revert to the old default (temporarily pristine).
+    // The submit handler, not its awaited refetch, owns the save-time rebase.
+    if (query.data && !form.formState.isDirty && !isSubmitting) reset(toForm(query.data));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query.data, reset]);
 
   const submit = form.handleSubmit(async (values) => {
+    // Compare raw form values, not resolver-normalized values (e.g. trimmed text).
+    // Profile fields are scalar, including upload keys set by async completions.
+    const submitted = { ...form.getValues() };
     setFormError(null);
     try {
       const saved = await save.mutateAsync(values);
-      reset(toForm(saved));
+      const baseline = toForm(saved);
+      const laterEdits = Object.fromEntries(
+        Object.entries(form.getValues()).filter(([key, value]) => value !== submitted[key as keyof FormIn]),
+      );
+      reset(baseline);
+      // Keep the server response as defaults so later edits remain dirty and guarded.
+      reset({ ...baseline, ...laterEdits }, { keepDefaultValues: true });
       toast.success("Saved");
     } catch (err) {
       setFormError(applyServerError(err, form.setError, { knownFields: KNOWN_FIELDS }));
@@ -62,7 +74,7 @@ export default function AdminProfile() {
   });
 
   if (query.isPending) return <p className="text-sm text-muted-foreground">Loading…</p>;
-  if (query.isError || !query.data) {
+  if (!query.data) {
     return (
       <p role="alert" className="text-sm text-destructive">
         Could not load the profile. Reload the page to try again.
@@ -90,6 +102,14 @@ export default function AdminProfile() {
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-semibold text-foreground">Profile</h1>
+      {query.isError && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-destructive">
+          <p>Could not refresh the profile. Your edits are still here.</p>
+          <Button type="button" variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>
+            Retry refresh
+          </Button>
+        </div>
+      )}
       <div className="lg:hidden">
         <Accordion type="single" collapsible>
           <AccordionItem value="preview">
@@ -136,7 +156,7 @@ export default function AdminProfile() {
             onSave={() => submit()}
             onDiscard={() => {
               setFormError(null);
-              reset(toForm(query.data));
+              reset();
             }}
           />
         </form>
