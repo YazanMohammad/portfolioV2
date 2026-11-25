@@ -60,7 +60,7 @@ test("admin edits, public reflects, contact message round trip", async ({ page, 
   await expect(row).toBeVisible();
   const unread = async () => {
     const label = await page.getByRole("link", { name: /^Messages/ }).first().getAttribute("aria-label");
-    return Number(label?.match(/(d+) unread/)?.[1] ?? 0);
+    return Number(label?.match(/(\d+) unread/)?.[1] ?? 0);
   };
   await expect.poll(unread).toBeGreaterThan(0);
   const before = await unread();
