@@ -164,7 +164,7 @@
       "id": 7,
       "name": "C",
       "category": "Languages",
-      "iconSlug": "c",
+      "iconSlug": null,
       "sortOrder": 7
     },
     {
@@ -178,7 +178,7 @@
       "id": 9,
       "name": "SQL",
       "category": "Languages",
-      "iconSlug": "postgresql",
+      "iconSlug": null,
       "sortOrder": 9
     },
     {
