@@ -25,7 +25,7 @@ export function newFileKey(ext: string): string {
 export async function saveFile(bytes: Uint8Array, ext: string, contentType: string): Promise<UploadResult> {
   const key = newFileKey(ext);
   // Copy into a plain ArrayBuffer so only these bytes are stored, not a larger backing buffer.
-  const data = bytes.slice().buffer;
+  const data = new Uint8Array(bytes).buffer; // copies only the view's bytes
   await filesStore().set(key, data, { metadata: { contentType } });
   return { key, url: `/api/files/${key}`, contentType, size: bytes.byteLength };
 }

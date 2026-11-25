@@ -169,6 +169,21 @@ describe("blobs", () => {
     }
     expect(store.getStore).not.toHaveBeenCalled();
   });
+  it("saveFile stores exactly the view bytes of a Buffer subarray", async () => {
+    const view = Buffer.from([9, 1, 2, 3, 9, 9]).subarray(1, 4);
+    const { key } = await saveFile(view, "png", "image/png");
+    const stored = store.map.get(key)!.data;
+    expect(stored.byteLength).toBe(3);
+    expect([...new Uint8Array(stored)]).toEqual([1, 2, 3]);
+  });
+
+  it("saveFile stores exactly the bytes of a pooled small Buffer", async () => {
+    const { key } = await saveFile(Buffer.from([1, 2, 3]), "png", "image/png");
+    const stored = store.map.get(key)!.data;
+    expect(stored.byteLength).toBe(3);
+    expect([...new Uint8Array(stored)]).toEqual([1, 2, 3]);
+  });
+
   it("saveFile returns UploadResult with size and contentType", async () => {
     const result = await saveFile(bytes(PNG), "png", "image/png");
     expect(fileKey.safeParse(result.key).success).toBe(true);
