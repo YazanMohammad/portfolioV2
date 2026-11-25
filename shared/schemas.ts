@@ -40,7 +40,7 @@ export const ProjectInput = z.object({
   imageAlt: optionalText(200),
   featured: z.boolean(),
   isVisible: z.boolean(),
-  sortOrder: z.number(),
+  sortOrder: z.number().int().min(0),
 }).refine((value) => !value.imageKey || !!value.imageAlt, {
   path: ["imageAlt"], message: "Add alt text for the image.",
 });
@@ -59,7 +59,7 @@ export const ExperienceInput = z.object({
   current: z.boolean(),
   bullets: z.array(text(300)).max(10),
   isVisible: z.boolean(),
-  sortOrder: z.number(),
+  sortOrder: z.number().int().min(0),
 }).refine((value) => !value.current || value.endDate === null, {
   path: ["endDate"], message: "Current experience must have no end date.",
 }).refine(datesInOrder, dateOrderError);
@@ -73,7 +73,7 @@ export const EducationInput = z.object({
   endDate: nullable(yearMonth),
   description: optionalText(1000),
   isVisible: z.boolean(),
-  sortOrder: z.number(),
+  sortOrder: z.number().int().min(0),
 }).refine(datesInOrder, dateOrderError);
 export type EducationInput = z.infer<typeof EducationInput>;
 
@@ -82,7 +82,7 @@ export const SkillInput = z.object({
   category: text(50),
   iconSlug: optionalText(50),
   isVisible: z.boolean(),
-  sortOrder: z.number(),
+  sortOrder: z.number().int().min(0),
 });
 export type SkillInput = z.infer<typeof SkillInput>;
 

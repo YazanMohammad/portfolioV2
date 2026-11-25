@@ -208,6 +208,16 @@ const project = {
   imageKey: null, imageAlt: null, featured: false, isVisible: true, sortOrder: 0,
 };
 
+it("sortOrder must be a non-negative integer", () => {
+  for (const [schema, input] of [[ProjectInput, project], [ExperienceInput, experience],
+    [EducationInput, education], [SkillInput, skill]] as const) {
+    rejectsAt(schema, { ...input, sortOrder: 1.5 }, "sortOrder");
+    rejectsAt(schema, { ...input, sortOrder: -1 }, "sortOrder");
+    expect(schema.safeParse({ ...input, sortOrder: 3 }).success).toBe(true);
+    expect(schema.safeParse({ ...input, sortOrder: 0 }).success).toBe(true);
+  }
+});
+
 describe("project", () => {
   it("accepts a complete project", () => expect(ProjectInput.parse(project)).toEqual(project));
   it("validates the slug", () => {
