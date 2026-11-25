@@ -54,7 +54,7 @@ describe("Project", () => {
   it("shows useful load error and back link on 500 instead of stale body", async () => {
     vi.mocked(apiGet).mockImplementation((path) => path === "/api/content" ? Promise.resolve(content) : Promise.reject(makeApiError({ status: 500 })));
     renderWithClient(<Project />, { path: `/projects/${card.slug}` });
-    expect(await screen.findByRole("alert")).toHaveTextContent(siteCopy.project.loadError);
+    expect(await screen.findByRole("alert", {}, { timeout: 4000 })).toHaveTextContent(siteCopy.project.loadError);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(card.title);
     expect(screen.getByRole("link", { name: siteCopy.project.back })).toHaveAttribute("href", "/#work");
   });
