@@ -4,6 +4,7 @@ import { Switch, Route } from "wouter";
 import { RequireAdmin } from "@/components/admin/RequireAdmin";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { makeQueryClient } from "@/lib/admin/queries";
+import Dashboard from "@/pages/admin/dashboard";
 import AdminLogin from "@/pages/admin/login";
 import Projects from "@/pages/admin/projects";
 import Skills from "@/pages/admin/skills";
@@ -19,7 +20,6 @@ function Placeholder() {
 }
 
 const stub = (label: string): ComponentType => () => <p>{label}</p>;
-const Dashboard = stub("Dashboard");
 import Profile from "@/pages/admin/profile";
 const Messages = stub("Messages");
 
