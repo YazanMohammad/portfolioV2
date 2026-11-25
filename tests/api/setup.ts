@@ -8,7 +8,12 @@ const testPath = expect.getState().testPath?.replaceAll("\\", "/") ?? "";
 // RUN_DB_TESTS=1 (`pnpm test:db`), so a plain `pnpm test` never touches the test branch.
 if (testPath.includes("/tests/api/") && !testPath.endsWith(".unit.test.ts") && process.env.RUN_DB_TESTS === "1") {
   loadRootEnv();
-  if (dbTestsEnabled(process.env)) {
+  // `pnpm test:db` must never pass with zero DB tests: the shell asked for them, so a missing
+  // DATABASE_URL_TEST (or a .env RUN_DB_TESTS=0) is an error, not a silent skip.
+  if (!dbTestsEnabled(process.env)) {
+    throw new Error("RUN_DB_TESTS=1 but database tests are not enabled: set DATABASE_URL_TEST in .env and do not set RUN_DB_TESTS=0 there.");
+  }
+  {
     prepareTestDatabase(process.env);
     process.env.SITE_ORIGIN = "https://site.test";
     process.env.SESSION_SECRET = Buffer.alloc(32, 7).toString("base64");
