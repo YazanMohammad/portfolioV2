@@ -8,12 +8,18 @@ import { TagsInput, TAG_MAX_COUNT } from "../form/TagsInput";
 import { fieldError, fieldId } from "../form/input-utils";
 import type { CollectionConfig } from "../list/types";
 
-const SLUG_MAX = 80;
+// Limits come from the shared ProjectInput schema (zod 3 introspection), not literals.
+const shape = ProjectInput.innerType().shape;
+const maxOf = (checks: readonly { kind: string; value?: unknown }[]) =>
+  Number(checks.find((c) => c.kind === "max")?.value);
+export const SLUG_MAX = maxOf(shape.slug._def.checks);
+export const TITLE_MAX = maxOf(shape.title._def.checks);
+const TITLE_COPY_SUFFIX = " (copy)";
 
 export function slugify(title: string): string {
   return title
     .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\p{M}/gu, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
@@ -21,10 +27,14 @@ export function slugify(title: string): string {
     .replace(/-+$/, "");
 }
 
+function fitSlug(base: string, suffix: string): string {
+  return `${base.slice(0, SLUG_MAX - suffix.length).replace(/-+$/, "")}${suffix}`;
+}
+
 function uniqueSlug(base: string, all: Project[]): string {
   const used = new Set(all.map((p) => p.slug));
-  let candidate = `${base}-copy`;
-  for (let n = 2; used.has(candidate); n++) candidate = `${base}-copy-${n}`;
+  let candidate = fitSlug(base, "-copy");
+  for (let n = 2; used.has(candidate); n++) candidate = fitSlug(base, `-copy-${n}`);
   return candidate;
 }
 
@@ -128,7 +138,7 @@ export const projectsConfig: CollectionConfig<Project, ProjectInput> = {
     const { id: _id, ...rest } = item;
     return {
       ...rest,
-      title: `${item.title} (copy)`,
+      title: `${item.title.slice(0, TITLE_MAX - TITLE_COPY_SUFFIX.length).trimEnd()}${TITLE_COPY_SUFFIX}`,
       slug: uniqueSlug(item.slug, all),
       imageKey: null,
       imageAlt: null,
