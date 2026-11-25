@@ -1,11 +1,12 @@
 /* Page CSS for the public site: only what the kit has no class for. Kit tokens only, no new colours. */
 
 /* PhotoSlot monogram tile */
-.photo-slot:not(.frame--photo) { display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); }
-.photo-slot__mono { font: var(--display-weight, 500) clamp(48px, 9vw, 96px)/1 var(--font-display); letter-spacing: var(--display-tracking); color: var(--accent); }
+/* Same box as the photo: the monogram sits in the kit's ratio frame (.frame--photo: no padding, no border), absolutely placed */
+.photo-slot.frame--photo:not(:has(> img)) { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.frame.photo-slot > .photo-slot__mono { position: absolute; inset: 0; display: grid; place-items: center; font: var(--display-weight, 500) clamp(48px, 9vw, 96px)/1 var(--font-display); letter-spacing: var(--display-tracking); color: var(--accent); }
 
 /* Hero stage: the project list as a window (real content from the API, never a drawn fake) */
-.hero-win { background: var(--surface); color: var(--ink); border-radius: var(--r-md, 0); overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 24px 60px -28px rgb(0 0 0 / .6); text-align: left; }
+.hero-win { background: var(--surface); color: var(--ink); border-radius: var(--r-md, 0); overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 24px 60px -28px color-mix(in oklab, var(--ink) 60%, transparent); text-align: left; }
 .hero-win__bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-bottom: 1px solid var(--line); font: 400 var(--t-small, 13px)/1 var(--font-mono); color: var(--muted); }
 .hero-win__dots { display: flex; gap: 6px; }
 .hero-win__dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-strong, var(--line)); }

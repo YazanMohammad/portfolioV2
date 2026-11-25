@@ -23,6 +23,19 @@ export function buildPersonJsonLd(profile: Profile, origin?: string): Record<str
 const escapeHtml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+export function renderHeroExtras(profile: Profile): { cv: string; meta: string } {
+  const cv =
+    profile.cvUrl !== null
+      ? `<a class="btn btn--secondary" href="${escapeHtml(profile.cvUrl)}">${escapeHtml(siteCopy.hero.secondary)}</a>`
+      : "";
+  const parts = [
+    profile.availabilityText ? `<span class="hero__status">${escapeHtml(profile.availabilityText)}</span>` : "",
+    profile.location ? `<span>${escapeHtml(profile.location)}</span>` : "",
+    `<a class="link" href="mailto:${escapeHtml(profile.email)}">${escapeHtml(siteCopy.hero.emailLabel)}</a>`,
+  ].join("");
+  return { cv, meta: `<p class="hero__meta">${parts}</p>` };
+}
+
 export function siteHead(options: { fallbackPath: string; siteOrigin?: string }): Plugin {
   return {
     name: "site-head",
@@ -38,7 +51,10 @@ export function siteHead(options: { fallbackPath: string; siteOrigin?: string })
               `<meta property="og:image" content="${escapeHtml(origin)}/share.jpg">`,
             ].join("\n    ")
           : "";
+        const extras = renderHeroExtras(profile);
         return html
+          .replace("<!--site:cv-->", () => extras.cv)
+          .replace("<!--site:meta-->", () => extras.meta)
           .replace("<!--site:jsonld-->", () => `<script type="application/ld+json">${jsonLd}</script>`)
           .replace("<!--site:origin-->", () => originTags)
           .replace(/%SITE_NAME%/g, () => escapeHtml(profile.name))

@@ -21,7 +21,7 @@ export function PhotoSlot({ profile, size }: { profile: Profile; size: "hero" | 
   }
   // client file: profile photo, uploaded in admin (this tile stands in until then)
   return (
-    <div className={cls} role="img" aria-label={profile.name}>
+    <div className={`${cls} frame--photo`} role="img" aria-label={profile.name}>
       <span className="photo-slot__mono" aria-hidden="true">{initials(profile.name)}</span>
     </div>
   );
