@@ -112,7 +112,46 @@ describe.skipIf(!TEST_URL)("rate limits (real db)", () => {
     const hash = freshHash();
     const now = new Date();
     const results = await Promise.all(Array.from({ length: 10 }, () => reserveLoginAttempt(hash, now)));
-    expect(results.filter((result) => result.allowed).length).toBeLessThanOrEqual(5);
+    expect(results.filter((result) => result.allowed)).toHaveLength(5);
+    const refused = results.filter((result) => !result.allowed);
+    expect(refused).toHaveLength(5);
+    for (const result of refused) {
+      if (result.allowed) continue;
+      expect(Number.isInteger(result.retryAfter)).toBe(true);
+      expect(result.retryAfter).toBeGreaterThanOrEqual(1);
+      expect(result.retryAfter).toBeLessThanOrEqual(900);
+    }
+    const rows = await db.select().from(loginAttempts).where(inArray(loginAttempts.ipHash, [hash]));
+    expect(rows).toHaveLength(10);
+    expect(rows.every((row) => !row.success)).toBe(true);
+  });
+
+  it("concurrent successes for one hash both resolve", async () => {
+    const hash = freshHash();
+    const now = new Date();
+    const a = await reserveLoginAttempt(hash, now);
+    const b = await reserveLoginAttempt(hash, new Date(now.getTime() + 1000));
+    await reserveLoginAttempt(hash, new Date(now.getTime() + 2000)); // a failure to clear
+    if (!a.allowed || !b.allowed) throw new Error("expected allowed");
+    const later = new Date(now.getTime() + 3000);
+    await Promise.all([markLoginSuccess(hash, a.attemptId, later), markLoginSuccess(hash, b.attemptId, later)]);
+    const rows = await db.select().from(loginAttempts).where(inArray(loginAttempts.ipHash, [hash]));
+    expect(rows.map((row) => row.id).sort((x, y) => x - y)).toEqual([a.attemptId, b.attemptId].sort((x, y) => x - y));
+    expect(rows.every((row) => row.success)).toBe(true);
+  });
+
+  it("old rows of many hashes are pruned without blocking overlapping logins", async () => {
+    const hashes = [freshHash(), freshHash(), freshHash()];
+    const now = new Date();
+    const old = new Date(now.getTime() - 2 * 24 * 60 * MIN);
+    await db.insert(loginAttempts).values(hashes.flatMap((ipHash) => [{ ipHash, success: false, createdAt: old }]));
+    const work = hashes.flatMap((hash) => [
+      reserveLoginAttempt(hash, now).then((r) => (r.allowed ? markLoginSuccess(hash, r.attemptId, now) : undefined)),
+      reserveLoginAttempt(hash, now),
+    ]);
+    await Promise.all(work);
+    const rows = await db.select().from(loginAttempts).where(inArray(loginAttempts.ipHash, hashes));
+    expect(rows.some((row) => row.createdAt.getTime() === old.getTime())).toBe(false);
   });
 
   it("3 messages allowed then 4th refused in the same hour", async () => {

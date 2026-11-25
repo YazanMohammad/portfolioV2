@@ -25,9 +25,22 @@ function lockHash(ipHash: string, seed: number) {
   return sql`SELECT pg_advisory_xact_lock(hashtextextended(${ipHash}::text, ${seed}::bigint))`;
 }
 
-// Housekeeping: rows older than a day are never needed.
-function pruneLoginAttempts(now: Date) {
-  return db.delete(loginAttempts).where(sql`${loginAttempts.createdAt} < ${ts(now)} - interval '1 day'`);
+const PRUNE_BATCH = 100;
+
+// Housekeeping: rows older than a day are never needed. This only touches this hash's rows,
+// which every writer reaches only while holding this hash's advisory lock, so it never waits.
+function pruneOwnLoginAttempts(ipHash: string, now: Date) {
+  return db.delete(loginAttempts).where(and(
+    eq(loginAttempts.ipHash, ipHash),
+    sql`${loginAttempts.createdAt} < ${ts(now)} - interval '1 day'`,
+  ));
+}
+
+// Other hashes' old rows (inactive IPs): at most PRUNE_BATCH per call, and SKIP LOCKED means it
+// never waits on a row another transaction holds, so it cannot block another IP or join a
+// deadlock cycle. Rows it skips are picked up by a later call.
+function pruneOldLoginAttempts(now: Date) {
+  return db.execute(sql`DELETE FROM login_attempts WHERE ctid IN (SELECT ctid FROM login_attempts WHERE created_at < ${ts(now)} - interval '1 day' LIMIT ${sql.raw(String(PRUNE_BATCH))} FOR UPDATE SKIP LOCKED)`);
 }
 
 // Reserve-then-verify: every login attempt first stores a failure row, then counts. A parallel
@@ -40,7 +53,7 @@ export async function reserveLoginAttempt(
   const [, , inserted, recent] = await db.batch([
     db.execute(lockHash(ipHash, 1)),
     // Prune on every attempt, so a flood of refused attempts cannot grow the table without bound.
-    pruneLoginAttempts(now),
+    pruneOwnLoginAttempts(ipHash, now),
     db.insert(loginAttempts).values({ ipHash, success: false, createdAt: now }).returning({ id: loginAttempts.id }),
     db
       .select({ createdAt: loginAttempts.createdAt })
@@ -52,6 +65,9 @@ export async function reserveLoginAttempt(
       ))
       .orderBy(desc(loginAttempts.createdAt))
       .limit(LOGIN_MAX_FAILURES + 1),
+    // Last, so it runs after this transaction's own work. Here rather than in markLoginSuccess:
+    // reservations happen on every attempt (successes may be rare), so inactive rows still drain.
+    pruneOldLoginAttempts(now),
   ]);
   // `recent` includes the row just inserted. Up to 5 in the window are allowed.
   if (recent.length <= LOGIN_MAX_FAILURES) return { allowed: true, attemptId: inserted[0].id };
@@ -60,13 +76,16 @@ export async function reserveLoginAttempt(
   return { allowed: false, retryAfter: secondsLeft(recent[LOGIN_MAX_FAILURES - 1].createdAt, LOGIN_WINDOW_MS, now) };
 }
 
-// Turns the reserved row into a success, clears this hash's failures and prunes old rows.
+// Turns the reserved row into a success, clears this hash's failures and prunes its old rows.
+// The advisory lock comes first, so concurrent successes (and reservations) for one hash run one
+// at a time instead of each locking a row the other's failure DELETE needs.
 export async function markLoginSuccess(ipHash: string, attemptId: number, now: Date = new Date()): Promise<void> {
   await db.batch([
+    db.execute(lockHash(ipHash, 1)),
     db.update(loginAttempts).set({ success: true })
       .where(and(eq(loginAttempts.id, attemptId), eq(loginAttempts.ipHash, ipHash))),
     db.delete(loginAttempts).where(and(eq(loginAttempts.ipHash, ipHash), eq(loginAttempts.success, false))),
-    pruneLoginAttempts(now),
+    pruneOwnLoginAttempts(ipHash, now),
   ]);
 }
 
