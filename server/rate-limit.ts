@@ -28,7 +28,8 @@ function lockHash(ipHash: string, seed: number) {
 const PRUNE_BATCH = 100;
 
 // Housekeeping: rows older than a day are never needed. This only touches this hash's rows,
-// which every writer reaches only while holding this hash's advisory lock, so it never waits.
+// which this hash's writers reach only while holding its advisory lock. It can still briefly wait
+// on an old row of this hash that another transaction's global cleanup has locked, until that commits.
 function pruneOwnLoginAttempts(ipHash: string, now: Date) {
   return db.delete(loginAttempts).where(and(
     eq(loginAttempts.ipHash, ipHash),
@@ -36,9 +37,11 @@ function pruneOwnLoginAttempts(ipHash: string, now: Date) {
   ));
 }
 
-// Other hashes' old rows (inactive IPs): at most PRUNE_BATCH per call, and SKIP LOCKED means it
-// never waits on a row another transaction holds, so it cannot block another IP or join a
-// deadlock cycle. Rows it skips are picked up by a later call.
+// Other hashes' old rows (inactive IPs): at most PRUNE_BATCH per call. SKIP LOCKED means it does
+// not wait on rows other transactions have locked; it does hold locks on the rows it deletes until
+// commit, so another IP's delete of one of those rows may wait briefly. It runs last in the batch,
+// so it never waits on another lock afterwards and cannot close a deadlock cycle.
+// Rows it skips are picked up by a later call.
 function pruneOldLoginAttempts(now: Date) {
   return db.execute(sql`DELETE FROM login_attempts WHERE ctid IN (SELECT ctid FROM login_attempts WHERE created_at < ${ts(now)} - interval '1 day' LIMIT ${sql.raw(String(PRUNE_BATCH))} FOR UPDATE SKIP LOCKED)`);
 }

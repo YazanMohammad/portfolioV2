@@ -1,5 +1,5 @@
 import type { Context } from "@netlify/functions";
-import { handle } from "./http";
+import { errorResponse, handle } from "./http";
 import { checkOrigin } from "./origin";
 import { requireAdmin } from "./sessions";
 
@@ -9,12 +9,19 @@ const READ_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 // Writes: checkOrigin first (a foreign origin gets 403 even without a session), then requireAdmin.
 // Reads: requireAdmin only. A renewed session cookie is added to the response, errors included.
 export function adminHandler(fn: (req: Request, ctx: Context) => Promise<Response>) {
-  // Everything, cookie decoration included, runs inside handle(), so any throw becomes the
-  // generic error response instead of escaping.
+  // The outer handle() is the last boundary: if decoration itself throws, the result is the
+  // generic 500 JSON (without the cookie) instead of an escaped exception.
   return handle(async (req, ctx) => {
     if (!READ_METHODS.has(req.method.toUpperCase())) checkOrigin(req);
+    // A failed origin check or requireAdmin throws here: their error responses carry no cookie.
     const { renewedCookie } = await requireAdmin(req);
-    const response = await fn(req, ctx);
+    let response: Response;
+    try {
+      response = await fn(req, ctx);
+    } catch (error) {
+      // The session was already renewed in the DB, so the error response must carry the cookie too.
+      response = errorResponse(error);
+    }
     return renewedCookie === null ? response : withSetCookie(response, renewedCookie);
   });
 }

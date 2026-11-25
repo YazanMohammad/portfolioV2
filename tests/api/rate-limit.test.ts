@@ -136,11 +136,13 @@ describe.skipIf(!TEST_URL)("rate limits (real db)", () => {
     const later = new Date(now.getTime() + 3000);
     await Promise.all([markLoginSuccess(hash, a.attemptId, later), markLoginSuccess(hash, b.attemptId, later)]);
     const rows = await db.select().from(loginAttempts).where(inArray(loginAttempts.ipHash, [hash]));
-    expect(rows.map((row) => row.id).sort((x, y) => x - y)).toEqual([a.attemptId, b.attemptId].sort((x, y) => x - y));
-    expect(rows.every((row) => row.success)).toBe(true);
+    // The first success clears every pending failure row for the hash, the other reservation
+    // included, so the second UPDATE may hit zero rows. Both must still resolve without deadlock.
+    expect(rows.filter((row) => row.success).length).toBeGreaterThanOrEqual(1);
+    expect(rows.filter((row) => !row.success)).toHaveLength(0);
   });
 
-  it("old rows of many hashes are pruned without blocking overlapping logins", async () => {
+  it("old rows of many hashes are pruned while logins overlap", async () => {
     const hashes = [freshHash(), freshHash(), freshHash()];
     const now = new Date();
     const old = new Date(now.getTime() - 2 * 24 * 60 * MIN);

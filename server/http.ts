@@ -56,22 +56,28 @@ export async function readJson<S extends ZodTypeAny>(req: Request, schema: S): P
   return parsed.data;
 }
 
+// Turns any thrown value into the JSON error response. Exported so adminHandler can build the
+// same response before adding its renewed cookie.
+export function errorResponse(error: unknown): Response {
+  const known = error instanceof HttpError;
+  // Do not log exceptions or requests: either may contain secrets.
+  if (!known) console.error("Unhandled server error.");
+  const httpError = known ? error : fail("server", "Something went wrong.");
+  const body: ApiError = { error: { code: httpError.code, message: httpError.message } };
+  if (httpError.fields) body.error.fields = httpError.fields;
+  const headers = new Headers();
+  if (httpError.status === 429 && httpError.retryAfter !== undefined) {
+    headers.set("Retry-After", String(httpError.retryAfter));
+  }
+  return json(body, { status: httpError.status, headers });
+}
+
 export function handle(fn: (req: Request, ctx: Context) => Promise<Response>) {
   return async (req: Request, ctx: Context): Promise<Response> => {
     try {
       return await fn(req, ctx);
     } catch (error) {
-      const known = error instanceof HttpError;
-      // Do not log exceptions or requests: either may contain secrets.
-      if (!known) console.error("Unhandled server error.");
-      const httpError = known ? error : fail("server", "Something went wrong.");
-      const body: ApiError = { error: { code: httpError.code, message: httpError.message } };
-      if (httpError.fields) body.error.fields = httpError.fields;
-      const headers = new Headers();
-      if (httpError.status === 429 && httpError.retryAfter !== undefined) {
-        headers.set("Retry-After", String(httpError.retryAfter));
-      }
-      return json(body, { status: httpError.status, headers });
+      return errorResponse(error);
     }
   };
 }

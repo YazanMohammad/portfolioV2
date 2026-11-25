@@ -1,7 +1,7 @@
 import type { Context } from "@netlify/functions";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { adminHandler } from "./handlers";
-import { json } from "./http";
+import { fail, json } from "./http";
 import { requireAdmin, shouldRenew } from "./sessions";
 
 // requireAdmin needs the DB, so it is stubbed here; the rest of ./sessions is real.
@@ -44,13 +44,45 @@ it("a renewed cookie is added to a handler error response too", async () => {
   expect(response.headers.getSetCookie()).toEqual([RENEWED]);
 });
 
+it("thrown handler error keeps the renewed cookie", async () => {
+  admin.mockResolvedValue({ renewedCookie: RENEWED });
+  const response = await adminHandler(async () => { throw fail("not_found", "Not found."); })(fakeRequest("GET"), ctx);
+  expect(response.status).toBe(404);
+  expect(await response.json()).toEqual({ error: { code: "not_found", message: "Not found." } });
+  expect(response.headers.getSetCookie()).toEqual([RENEWED]);
+});
+
+it("unexpected thrown error keeps the renewed cookie on the generic 500", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  admin.mockResolvedValue({ renewedCookie: RENEWED });
+  const response = await adminHandler(async () => { throw new Error("boom"); })(fakeRequest("GET"), ctx);
+  expect(response.status).toBe(500);
+  expect((await response.json()).error.code).toBe("server");
+  expect(response.headers.getSetCookie()).toEqual([RENEWED]);
+});
+
+it("no cookie on error when not renewed", async () => {
+  const response = await adminHandler(async () => { throw fail("not_found", "Not found."); })(fakeRequest("GET"), ctx);
+  expect(response.status).toBe(404);
+  expect(response.headers.getSetCookie()).toEqual([]);
+});
+
+it("401 from requireAdmin has no cookie", async () => {
+  admin.mockRejectedValue(fail("unauthorized", "Sign in."));
+  const fn = vi.fn(async () => json({ ok: true }));
+  const response = await adminHandler(fn)(fakeRequest("GET"), ctx);
+  expect(response.status).toBe(401);
+  expect(response.headers.getSetCookie()).toEqual([]);
+  expect(fn).not.toHaveBeenCalled();
+});
+
 it("no cookie is added when the session was not renewed", async () => {
   const response = await adminHandler(async () => json({ ok: true }))(fakeRequest("GET"), ctx);
   expect(response.status).toBe(200);
   expect(response.headers.getSetCookie()).toEqual([]);
 });
 
-it("a failing cookie decoration yields the generic 500 JSON", async () => {
+it("decoration failure gives generic 500", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   admin.mockResolvedValue({ renewedCookie: RENEWED });
   // Response.error() has status 0, which cannot be copied into a new Response: decoration throws.
