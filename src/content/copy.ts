@@ -44,7 +44,7 @@ export const siteCopy = {
   skills: { heading: "Skills" },
   about: { heading: "About" },
   contact: {
-    heading: "Contact",
+    heading: "Write to me",
     lead: "Write to me about a full-time role or a freelance project.",
     labels: { name: "Name", email: "Email", subject: "Subject", message: "Message" },
     submit: "Send message",

@@ -59,3 +59,5 @@ contact: form plus email line.
 - about: about. Idea: PROFILE_ABOUT in three short paragraphs. Picture: slot (a portrait frame for a photo he supplies later, hidden until uploaded; no stand-in face). Screens: 1.
 - contact (in the close, `footer.closing` with close-type): form plus email line. Picture: the big button/name set wide. Screens: 1.
 - Moment: `letters-assemble` needs a statement of 2 to 5 words set very large. Held by the close's h2 on scroll; the h2 copy is a decision for the build task (open concern: the current heading is the single word "Contact").
+
+- Moment section (Task 11): `letters-assemble` is mounted on the close (`footer.closing#contact`, `data-moment`, two screens via `--h: 2`). Its statement is the close h2 "Write to me" (3 words, `siteCopy.contact.heading`); the lead line sits under it as `.mo-la__sub`. Markup follows `assets/moments/_demo/in-page.html` and `letters-assemble/moment.js`; the loader runs through `src/lib/site/kit.ts`.

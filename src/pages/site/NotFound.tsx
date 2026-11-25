@@ -1,13 +1,13 @@
+import { Link } from "wouter";
 import { ContactSection } from "@/components/site/ContactSection";
-import { SiteLayout } from "@/components/site/SiteLayout";
+import { SiteLayout, blankLayoutContent } from "@/components/site/SiteLayout";
 import { siteCopy } from "@/content/copy";
 import { useSiteContent } from "@/lib/site/use-content";
 
 export default function NotFound({ project = false }: { project?: boolean } = {}) {
   const { content } = useSiteContent();
   const copy = project ? siteCopy.project.notFound : siteCopy.notFound;
-  // SiteLayout derives its sections from content; only the close exists on this page.
-  const layoutContent = { ...content, projects: [], experience: [], education: [], skills: [], profile: { ...content.profile, about: "" } };
+  const layoutContent = blankLayoutContent(content);
   return (
     <SiteLayout content={layoutContent} contactForm={<ContactSection profile={content.profile} />}>
       <title>{`${copy.heading} | ${content.profile.name}`}</title>
@@ -16,7 +16,7 @@ export default function NotFound({ project = false }: { project?: boolean } = {}
         <div className="wrap stack-6">
           <h1>{copy.heading}</h1>
           <p className="measure">{copy.line}</p>
-          <a className="link" href="/">{copy.action}</a>
+          <Link className="link" href="/">{copy.action}</Link>
         </div>
       </section>
     </SiteLayout>

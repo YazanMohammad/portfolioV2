@@ -1,7 +1,7 @@
-import { useRoute } from "wouter";
+import { Link, useRoute } from "wouter";
 import { ContactSection } from "@/components/site/ContactSection";
 import { Markdown } from "@/components/site/Markdown";
-import { SiteLayout } from "@/components/site/SiteLayout";
+import { SiteLayout, blankLayoutContent } from "@/components/site/SiteLayout";
 import { siteCopy } from "@/content/copy";
 import { fileUrl } from "@/lib/api";
 import { safeHref } from "@/lib/site/safe-href";
@@ -17,7 +17,7 @@ export default function Project() {
   const snapshot = content.projects.find((card) => card.slug === params?.slug);
   const title = project?.title ?? snapshot?.title ?? siteCopy.nav.work;
   const summary = project?.summary ?? snapshot?.summary;
-  const layoutContent = { ...content, projects: [], experience: [], education: [], skills: [], profile: { ...content.profile, about: "" } };
+  const layoutContent = blankLayoutContent(content);
   const live = safeHref(project?.liveUrl);
   const code = safeHref(project?.githubUrl);
   return (
@@ -26,7 +26,7 @@ export default function Project() {
         <div className="wrap stack-6">
           <title>{`${title} | ${content.profile.name}`}</title>
           {summary && <meta name="description" content={summary} />}
-          <a className="link" href="/#work">{siteCopy.project.back}</a>
+          <Link className="link" href="/#work">{siteCopy.project.back}</Link>
           <h1>{title}</h1>
           {summary && <p className="measure">{summary}</p>}
           {isError && <p role="alert">{siteCopy.project.loadError}</p>}

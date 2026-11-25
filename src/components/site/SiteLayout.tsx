@@ -19,6 +19,11 @@ export function navSections(content: PublicContent): NavSection[] {
   return list.filter((s): s is NavSection => s !== false);
 }
 
+/** Content for pages that show only the close (Project, NotFound): no section links beyond Contact. */
+export function blankLayoutContent(content: PublicContent): PublicContent {
+  return { ...content, projects: [], experience: [], education: [], skills: [], profile: { ...content.profile, about: "" } };
+}
+
 export function SiteLayout({
   children,
   content,
