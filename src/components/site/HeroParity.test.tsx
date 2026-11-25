@@ -46,7 +46,7 @@ describe("Hero / static shell parity", () => {
       const profile = { ...content.profile, ...(over ?? {}) };
       const doc = new DOMParser().parseFromString(shell(over), "text/html");
       const shellText = doc.querySelector(".hero__text")!;
-      const { container } = render(<Hero profile={profile} projects={[]} />);
+      const { container } = render(<Hero profile={profile} projects={content.projects} />);
       const reactText = container.querySelector(".hero__text")!;
       expect(shape(reactText)).toEqual(shape(shellText));
     });

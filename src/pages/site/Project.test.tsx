@@ -20,6 +20,13 @@ function mount(value: PublicProject | Promise<PublicProject> = project, slug = c
 beforeEach(() => vi.clearAllMocks());
 
 describe("Project", () => {
+  it("has a plain one-screen footer with no moment", () => {
+    const { container } = mount(new Promise(() => {}));
+    expect(container.querySelector("[data-moment]")).toBeNull();
+    expect(container.querySelector(".mo-la__type, .mo-la__sub")).toBeNull();
+    expect(container.querySelector("footer#contact")?.getAttribute("style") ?? "").not.toContain("--h");
+  });
+
   it("keeps snapshot title, summary, metadata and back link while loading", () => {
     mount(new Promise(() => {}));
     expect(screen.getByRole("heading", { name: card.title, level: 1 })).toBeInTheDocument();

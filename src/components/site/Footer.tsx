@@ -18,11 +18,14 @@ export function Footer({
   profile,
   sections = [],
   contactForm,
+  moment = false,
 }: {
   profile: Profile;
   sections?: NavSection[];
   /** Task 9 puts the contact form here; until then the close shows the one big mail button. */
   contactForm?: ReactNode;
+  /** Mount the dealt letters-assemble moment on the close h2 (two screens tall). Off by default. */
+  moment?: boolean;
 }) {
   const githubHref = safeHref(profile.githubUrl);
   const linkedinHref = safeHref(profile.linkedinUrl);
@@ -34,12 +37,13 @@ export function Footer({
   ].filter((l): l is { href: string; label: string } => Boolean(l));
   const links = sections.filter((s) => s.id !== "contact");
   return (
-    <footer className="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h" data-moment="letters-assemble" style={{ "--h": 2 } as CSSProperties}>
+    <footer className="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h"
+      {...(moment ? { "data-moment": "letters-assemble", style: { "--h": 2 } as CSSProperties } : {})}>
       <div className="wrap">
         <div className="closing__cta close--type">
           <div className="section-head">
-            <h2 id="close-h" className="mo-la__type">{siteCopy.contact.heading}</h2>
-            <p className="mo-la__sub">{siteCopy.contact.lead}</p>
+            <h2 id="close-h" className={moment ? "mo-la__type" : undefined}>{siteCopy.contact.heading}</h2>
+            <p className={moment ? "mo-la__sub" : undefined}>{siteCopy.contact.lead}</p>
           </div>
           {contactForm ?? (mailHref && (
             <a className="btn btn--primary btn--xl btn--wide" href={mailHref}>{siteCopy.hero.emailLabel}{ARROW}</a>

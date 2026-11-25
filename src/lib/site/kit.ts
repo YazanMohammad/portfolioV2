@@ -10,7 +10,8 @@
                               this module; `mountAll()` is idempotent (an element mounts once), so it is
                               the refresh for moments. The moment's own moment.js is not imported here.
    First call: import everything (the imports run the init-once modules). Later calls: motion.refresh()
-   and moments.mountAll(). Call it after the React tree holding the markup is committed. */
+   and moments.mountAll(document.body) (a root other than `document` skips its cached promise, so a close
+   rendered after a client-side navigation still mounts; each element mounts once). Call it after the React tree holding the markup is committed. */
 
 type KitModule = { refresh?: () => void; mountAll?: (root?: ParentNode) => unknown };
 
@@ -83,7 +84,7 @@ export async function refreshKit(): Promise<void> {
     for (const m of modules) {
       try {
         m.refresh?.();
-        m.mountAll?.(document);
+        m.mountAll?.(document.body);
       } catch (e) {
         warnOnce(e);
       }

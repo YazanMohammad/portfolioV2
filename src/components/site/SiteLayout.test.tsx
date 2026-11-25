@@ -45,4 +45,18 @@ describe("SiteLayout", () => {
     );
     expect(screen.getByRole("form", { name: "slot" })).toBeInTheDocument();
   });
+
+  it("emits the moment markup only when asked", () => {
+    const { container, unmount } = renderWithClient(<SiteLayout content={content}><p /></SiteLayout>);
+    const plain = container.querySelector("footer#contact")!;
+    expect(plain).not.toHaveAttribute("data-moment");
+    expect(plain.getAttribute("style") ?? "").not.toContain("--h");
+    expect(plain.querySelector(".mo-la__type, .mo-la__sub")).toBeNull();
+    expect(plain.querySelector("h2")).toHaveTextContent(siteCopy.contact.heading);
+    unmount();
+    const on = renderWithClient(<SiteLayout content={content} moment><p /></SiteLayout>).container.querySelector("footer#contact")!;
+    expect(on).toHaveAttribute("data-moment", "letters-assemble");
+    expect(on.querySelector("h2.mo-la__type")).not.toBeNull();
+    expect(on.querySelector("p.mo-la__sub")).not.toBeNull();
+  });
 });

@@ -26,7 +26,7 @@ export function Hero({ profile, projects = [] }: { profile: Profile; projects?: 
             <h1 id="hero-h">{siteCopy.hero.heading}</h1>
             <p className="hero__lead">{profile.intro}</p>
             <div className="btn-row">
-              <a className="btn btn--primary" href="#work">{siteCopy.hero.primary}{ARROW}</a>
+              {projects.length > 0 && <a className="btn btn--primary" href="#work">{siteCopy.hero.primary}{ARROW}</a>}
               {cvHref && (
                 <a className="btn btn--secondary" href={cvHref}>{siteCopy.hero.secondary}</a>
               )}

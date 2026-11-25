@@ -37,6 +37,8 @@ describe("refreshKit", () => {
     await expect(refreshKit()).resolves.toBeUndefined(); // second call: refresh + mountAll
     expect(refresh).toHaveBeenCalledTimes(1);
     expect(mountAll).toHaveBeenCalledTimes(1);
+    // moments.js caches mountAll(document) forever; a body root skips the cache so a footer rendered later still mounts
+    expect(mountAll).toHaveBeenCalledWith(document.body);
 
     expect(append).toHaveBeenCalledTimes(1);
     const script = append.mock.calls[0]![0] as HTMLScriptElement;

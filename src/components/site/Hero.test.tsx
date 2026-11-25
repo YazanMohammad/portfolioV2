@@ -22,6 +22,12 @@ describe("Hero", () => {
     expect(screen.getByRole("link", { name: siteCopy.hero.primary })).toHaveAttribute("href", "#work");
   });
 
+  it("drops the primary action when there are no projects to point at", () => {
+    const { container } = view({}, []);
+    expect(screen.queryByRole("link", { name: siteCopy.hero.primary })).toBeNull();
+    expect(container.querySelector('a[href="#work"]')).toBeNull();
+  });
+
   it("hides Download CV without a cv and shows it with one", () => {
     const { unmount } = view({ cvUrl: null });
     expect(screen.queryByRole("link", { name: "Download CV" })).toBeNull();
