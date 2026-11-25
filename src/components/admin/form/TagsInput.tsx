@@ -1,9 +1,15 @@
 import { useState, type KeyboardEvent } from "react";
 import { X } from "lucide-react";
+import { ProjectInput } from "@shared/index";
 import { FieldShell, type AnyForm } from "./FormField";
 import { fieldError, fieldId } from "./input-utils";
 
-const TAG_MAX_LENGTH = 40;
+// Limits come from the shared ProjectInput.technologies schema (zod 3 introspection), not literals.
+const techSchema = ProjectInput.innerType().shape.technologies;
+const maxOf = (checks: readonly { kind: string; value?: unknown }[]) =>
+  Number(checks.find((c) => c.kind === "max")?.value);
+export const TAG_MAX_COUNT = Number(techSchema._def.maxLength?.value);
+export const TAG_MAX_LENGTH = maxOf(techSchema.element._def.checks);
 
 export function TagsInput({ form, name, label, max }: { form: AnyForm; name: string; label: string; max: number }) {
   const [draft, setDraft] = useState("");
@@ -16,7 +22,8 @@ export function TagsInput({ form, name, label, max }: { form: AnyForm; name: str
   const commit = () => {
     const tag = draft.trim().slice(0, TAG_MAX_LENGTH);
     if (!tag) return setDraft("");
-    if (!full && !tags.some((t) => t.toLowerCase() === tag.toLowerCase())) setTags([...tags, tag]);
+    if (full) return setDraft("");
+    if (!tags.some((t) => t.toLowerCase() === tag.toLowerCase())) setTags([...tags, tag]);
     setDraft("");
   };
 
@@ -38,7 +45,7 @@ export function TagsInput({ form, name, label, max }: { form: AnyForm; name: str
       error={error}
       errorId={error ? `${id}-error` : undefined}
     >
-      <div className="flex flex-wrap items-center gap-1 rounded-md border border-border bg-background p-1.5">
+      <div className="flex flex-wrap items-center gap-1 rounded-md border border-border bg-background p-1.5 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background">
         {tags.map((t) => (
           <span key={t} className="inline-flex h-6 items-center gap-1 rounded bg-muted px-2 text-xs text-foreground">
             {t}
@@ -55,13 +62,12 @@ export function TagsInput({ form, name, label, max }: { form: AnyForm; name: str
         <input
           id={id}
           value={draft}
-          disabled={full}
           maxLength={TAG_MAX_LENGTH}
           aria-invalid={error ? true : undefined}
           aria-describedby={[`${id}-hint`, error ? `${id}-error` : ""].filter(Boolean).join(" ")}
           onChange={(e) => setDraft(e.target.value.replace(",", ""))}
           onKeyDown={onKeyDown}
-          className="h-6 min-w-24 flex-1 bg-transparent text-sm text-foreground outline-none focus-visible:ring-0 disabled:cursor-not-allowed"
+          className="h-6 min-w-24 flex-1 bg-transparent text-sm text-foreground outline-none"
         />
       </div>
     </FieldShell>

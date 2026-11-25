@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useForm } from "react-hook-form";
 import { ApiRequestError } from "@/lib/api";
@@ -10,6 +10,8 @@ import { ImageDropZone } from "./ImageDropZone";
 import { FileField } from "./FileField";
 import { MarkdownEditor } from "./MarkdownEditor";
 import { MarkdownPreview } from "./MarkdownPreview";
+import { ProjectInput } from "@shared/index";
+import { TAG_MAX_COUNT, TAG_MAX_LENGTH } from "./TagsInput";
 
 // A plain wrapper (not vi.fn) so a rejected upload is not reported as an unhandled rejection by the mock tracker.
 const uploadState = vi.hoisted(() => ({
@@ -94,6 +96,69 @@ describe("TagsInput", () => {
   });
 });
 
+describe("TagsInput limits and focus", () => {
+  const setup = (tags: string[] = [], max = 20) =>
+    render(<Harness defaults={{ tags }}>{(f) => <TagsInput form={f} name="tags" label="Tags" max={max} />}</Harness>);
+  const base = {
+    title: "t", summary: "s", description: "d", category: "c", status: "published", featured: false,
+  } as Record<string, unknown>;
+  const techOk = (technologies: string[]) => {
+    const r = ProjectInput.safeParse({ ...base, technologies });
+    return !r.success && r.error.issues.some((i) => i.path[0] === "technologies") ? false : true;
+  };
+  it("limits are pinned to the shared schema", () => {
+    expect(techOk(["a".repeat(TAG_MAX_LENGTH)])).toBe(true);
+    expect(techOk(["a".repeat(TAG_MAX_LENGTH + 1)])).toBe(false);
+    expect(techOk(Array.from({ length: TAG_MAX_COUNT }, (_, i) => `t${i}`))).toBe(true);
+    expect(techOk(Array.from({ length: TAG_MAX_COUNT + 1 }, (_, i) => `t${i}`))).toBe(false);
+  });
+  it("input has a visible focus ring", () => {
+    setup();
+    const cls = screen.getByLabelText("Tags").parentElement!.className + " " + screen.getByLabelText("Tags").className;
+    expect(cls).toMatch(/focus-(within|visible):ring-2/);
+    expect(cls).toMatch(/ring-ring/);
+    expect(cls).toMatch(/ring-offset-2/);
+    expect(cls).not.toMatch(/ring-0/);
+  });
+  it("at max count Backspace removes the last tag", async () => {
+    setup(Array.from({ length: 20 }, (_, i) => `t${i}`));
+    const input = screen.getByLabelText("Tags");
+    expect(input).not.toBeDisabled();
+    await userEvent.type(input, "extra{Enter}");
+    expect(val().tags).toHaveLength(20);
+    await userEvent.type(input, "{Backspace}");
+    expect(val().tags).toHaveLength(19);
+  });
+});
+
+describe("MonthYearField sync", () => {
+  it("external reset to null clears the shown date", async () => {
+    let reset: () => void = () => {};
+    render(
+      <Harness defaults={{ d: null }}>
+        {(f) => {
+          reset = () => f.setValue("d", null);
+          return <MonthYearField form={f} name="d" label="Start" />;
+        }}
+      </Harness>,
+    );
+    await userEvent.selectOptions(screen.getByLabelText("Start month"), "09");
+    await userEvent.selectOptions(screen.getByLabelText("Start year"), "2024");
+    expect(val().d).toBe("2024-09");
+    await act(async () => reset());
+    await waitFor(() => expect(screen.getByLabelText("Start month")).toHaveValue(""));
+    expect(screen.getByLabelText("Start year")).toHaveValue("");
+  });
+  it("partial date can be cleared", async () => {
+    render(<Harness defaults={{ d: null }}>{(f) => <MonthYearField form={f} name="d" label="Start" />}</Harness>);
+    await userEvent.selectOptions(screen.getByLabelText("Start month"), "09");
+    const clear = screen.getByRole("button", { name: "Clear Start" });
+    expect(clear).toBeEnabled();
+    await userEvent.click(clear);
+    expect(screen.getByLabelText("Start month")).toHaveValue("");
+  });
+});
+
 describe("MonthYearField", () => {
   const setup = (props: { disabled?: boolean; value?: string | null } = {}) =>
     render(
@@ -156,6 +221,31 @@ const png = (name = "a.png", size = 10, type = "image/png") => {
   Object.defineProperty(f, "size", { value: size });
   return f;
 };
+
+describe("ImageDropZone keyboard", () => {
+  const zone = () => screen.getByRole("button", { name: /cover.*(drop|choose)/i });
+  const setup = () => {
+    render(<Harness defaults={{ img: null, alt: null }}>{(f) => <ImageDropZone form={f} keyName="img" altName="alt" label="Cover" />}</Harness>);
+    return vi.spyOn(screen.getByTestId("image-input") as HTMLInputElement, "click");
+  };
+  it("click on zone opens picker", async () => {
+    const spy = setup();
+    await userEvent.click(zone());
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+  it("Enter opens picker", async () => {
+    const spy = setup();
+    zone().focus();
+    await userEvent.keyboard("{Enter}");
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+  it("Space opens picker", async () => {
+    const spy = setup();
+    zone().focus();
+    await userEvent.keyboard(" ");
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe("ImageDropZone", () => {
   const setup = (d: { img: string | null; alt: string | null } = { img: null, alt: null }) =>

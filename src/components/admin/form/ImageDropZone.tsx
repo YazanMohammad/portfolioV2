@@ -1,4 +1,4 @@
-import { useRef, useState, type DragEvent } from "react";
+import { useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { IMAGE_MAX_BYTES } from "@shared/index";
 import { apiUpload, fileUrl } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -60,6 +60,16 @@ export function ImageDropZone({
     void handle(e.dataTransfer.files[0]);
   };
 
+  const openPicker = () => {
+    if (!pending) inputRef.current?.click();
+  };
+  const onZoneKey = (e: KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openPicker();
+    }
+  };
+
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
@@ -68,14 +78,28 @@ export function ImageDropZone({
         onDrop={onDrop}
         className="flex items-center gap-3 rounded-md border border-dashed border-border bg-background p-3"
       >
-        {key && (
-          <img
-            data-testid="image-preview"
-            src={fileUrl(key)}
-            alt=""
-            className="h-16 w-16 rounded border border-border object-cover"
-          />
-        )}
+        <div
+          role="button"
+          tabIndex={pending ? -1 : 0}
+          aria-label={`${label}: choose or drop an image`}
+          aria-describedby={`${id}-hint`}
+          aria-disabled={pending || undefined}
+          onClick={openPicker}
+          onKeyDown={onZoneKey}
+          className="flex cursor-pointer items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-disabled:cursor-not-allowed"
+        >
+          {key && (
+            <img
+              data-testid="image-preview"
+              src={fileUrl(key)}
+              alt=""
+              className="h-16 w-16 rounded border border-border object-cover"
+            />
+          )}
+          <span id={`${id}-hint`} className="text-xs text-muted-foreground">
+            {pending ? "Uploading…" : "Drop an image here, or click to choose. JPEG, PNG or WebP, up to 4 MB."}
+          </span>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <input
             ref={inputRef}
@@ -107,9 +131,6 @@ export function ImageDropZone({
               Remove image
             </Button>
           )}
-          <span className="text-xs text-muted-foreground">
-            {pending ? "Uploading…" : "Drop an image here. JPEG, PNG or WebP, up to 4 MB."}
-          </span>
         </div>
       </div>
       {shown && (

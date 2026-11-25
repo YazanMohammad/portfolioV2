@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { YearMonth } from "@shared/index";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -20,6 +20,14 @@ export function MonthYearField({
 }) {
   const value = (form.watch(name) as YearMonth | null | undefined) ?? null;
   const [partial, setPartial] = useState({ year: "", month: "" });
+  const written = useRef<string | null>(value);
+  // Follow external changes (reset, "current" toggle): drop any half-chosen draft.
+  useEffect(() => {
+    if (value !== written.current) {
+      written.current = value;
+      setPartial({ year: "", month: "" });
+    }
+  }, [value]);
   const [year, month] = value ? value.split("-") : [partial.year, partial.month];
   const id = fieldId(name);
   const error = fieldError(form, name);
@@ -28,8 +36,10 @@ export function MonthYearField({
 
   // A half-chosen date stays in local state; the stored value is null until both are picked.
   const set = (y: string, m: string) => {
-    setPartial({ year: y, month: m });
-    form.setValue(name, y && m ? `${y}-${m}` : null, { shouldDirty: true, shouldValidate: true });
+    const next = y && m ? (`${y}-${m}` as YearMonth) : null;
+    written.current = next;
+    setPartial(next ? { year: "", month: "" } : { year: y, month: m });
+    form.setValue(name, next, { shouldDirty: true, shouldValidate: true });
   };
   return (
     <div className="space-y-1">
@@ -67,7 +77,7 @@ export function MonthYearField({
             </option>
           ))}
         </select>
-        <Button type="button" variant="ghost" size="sm" disabled={disabled || !value} aria-label={`Clear ${label}`} onClick={() => set("", "")}>
+        <Button type="button" variant="ghost" size="sm" disabled={disabled || !(value || year || month)} aria-label={`Clear ${label}`} onClick={() => set("", "")}>
           Clear
         </Button>
       </div>
