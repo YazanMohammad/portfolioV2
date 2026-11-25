@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { clientIp, hashIp } from "./ip";
+import { clientIp, hashIp, ipBucket } from "./ip";
 
 const SECRET_A = crypto.randomBytes(32).toString("base64");
 const SECRET_B = crypto.randomBytes(32).toString("base64");
@@ -70,6 +70,30 @@ it("clientIp returns null for a missing or invalid ip", () => {
   expect(clientIp(request({}), { ip: "" })).toBeNull();
   expect(clientIp(request({ "x-nf-client-connection-ip": "not-an-ip" }))).toBeNull();
   expect(clientIp(request({}), { ip: "unknown" })).toBeNull();
+});
+
+it("ipv6 addresses in one /64 share a bucket", () => {
+  const a = hashIp("2001:db8:1:2::1");
+  expect(hashIp("2001:0db8:0001:0002:ffff:eeee:dddd:cccc")).toBe(a);
+  expect(hashIp("2001:DB8:1:2:0:0:0:9")).toBe(a);
+  expect(ipBucket("2001:db8:1:2::1")).toBe("2001:db8:1:2::/64");
+  expect(ipBucket("::1")).toBe("0:0:0:0::/64");
+});
+
+it("ipv4-mapped ipv6 equals ipv4", () => {
+  expect(hashIp("::ffff:1.2.3.4")).toBe(hashIp("1.2.3.4"));
+  expect(hashIp("::ffff:102:304")).toBe(hashIp("1.2.3.4"));
+  expect(ipBucket("::FFFF:203.0.113.7")).toBe("203.0.113.7");
+});
+
+it("different /64s differ", () => {
+  expect(hashIp("2001:db8:1:2::1")).not.toBe(hashIp("2001:db8:1:3::1"));
+  expect(hashIp("2001:db8::1")).not.toBe(hashIp("2001:db9::1"));
+});
+
+it("ipv4 addresses keep their full address", () => {
+  expect(hashIp("203.0.113.7")).not.toBe(hashIp("203.0.113.8"));
+  expect(ipBucket(" 203.0.113.7 ")).toBe("203.0.113.7");
 });
 
 it("short SESSION_SECRET throws", () => {

@@ -5,7 +5,7 @@ import { db } from "../../db/client";
 import { loginAttempts, messages } from "../../db/schema";
 import type { MessageInput } from "../../shared";
 import { hashIp } from "../../server/ip";
-import { checkLoginAllowed, insertMessageIfAllowed, messageRetryAfter, recordLoginAttempt } from "../../server/rate-limit";
+import { insertMessageIfAllowed, markLoginSuccess, messageRetryAfter, reserveLoginAttempt } from "../../server/rate-limit";
 
 // Runs only against the Neon test branch. Task 10 fills tests/api/setup.ts.
 const TEST_URL = process.env.DATABASE_URL_TEST;
@@ -22,8 +22,11 @@ function freshHash(): string {
 
 const input: MessageInput = { name: "Test", email: "test@example.com", subject: null, message: "Hello", website: "" };
 
-async function fail(hash: string, times: number, now: Date): Promise<void> {
-  for (let i = 0; i < times; i++) await recordLoginAttempt(hash, false, new Date(now.getTime() + i * 1000));
+// Reserves `times` attempts one second apart (each one is a failure unless marked a success).
+async function attempt(hash: string, times: number, now: Date): Promise<boolean[]> {
+  const allowed: boolean[] = [];
+  for (let i = 0; i < times; i++) allowed.push((await reserveLoginAttempt(hash, new Date(now.getTime() + i * 1000))).allowed);
+  return allowed;
 }
 
 describe.skipIf(!TEST_URL)("rate limits (real db)", () => {
@@ -44,48 +47,72 @@ describe.skipIf(!TEST_URL)("rate limits (real db)", () => {
     else process.env.DATABASE_URL = savedUrl;
   });
 
-  it("login allowed with 4 failures", async () => {
+  it("5 attempts allowed, 6th refused with retryAfter 1..900", async () => {
     const hash = freshHash();
     const now = new Date();
-    await fail(hash, 4, now);
-    await expect(checkLoginAllowed(hash, new Date(now.getTime() + 5000))).resolves.toEqual({ allowed: true });
+    expect(await attempt(hash, 5, now)).toEqual([true, true, true, true, true]);
+    const sixth = await reserveLoginAttempt(hash, new Date(now.getTime() + 5000));
+    expect(sixth.allowed).toBe(false);
+    if (sixth.allowed) return;
+    expect(sixth.retryAfter).toBeGreaterThanOrEqual(1);
+    expect(sixth.retryAfter).toBeLessThanOrEqual(900);
+    expect(Number.isInteger(sixth.retryAfter)).toBe(true);
   });
 
-  it("login blocked at 5 failures with retryAfter between 1 and 900", async () => {
+  it("retryAfter is when a retry succeeds", async () => {
     const hash = freshHash();
     const now = new Date();
-    await fail(hash, 5, now);
-    const result = await checkLoginAllowed(hash, new Date(now.getTime() + 5000));
-    expect(result.allowed).toBe(false);
-    if (result.allowed) return;
-    expect(result.retryAfter).toBeGreaterThanOrEqual(1);
-    expect(result.retryAfter).toBeLessThanOrEqual(900);
-    expect(Number.isInteger(result.retryAfter)).toBe(true);
+    await attempt(hash, 5, now); // t+0..t+4s
+    const sixth = await reserveLoginAttempt(hash, new Date(now.getTime() + 5000)); // row at t+5s
+    if (sixth.allowed) throw new Error("expected refusal");
+    // 5th newest of t+5,4,3,2,1 is t+1s; it leaves at t+15m+1s, so retryAfter = 15m+1s-5s.
+    expect(sixth.retryAfter).toBe(15 * 60 - 4);
+    const retryAt = new Date(now.getTime() + 5000 + sixth.retryAfter * 1000);
+    expect((await reserveLoginAttempt(hash, retryAt)).allowed).toBe(true);
   });
 
-  it("login allowed again after the window passes", async () => {
+  it("refused attempts keep the lock", async () => {
     const hash = freshHash();
     const now = new Date();
-    await fail(hash, 5, now);
-    await expect(checkLoginAllowed(hash, new Date(now.getTime() + 16 * MIN))).resolves.toEqual({ allowed: true });
+    await attempt(hash, 5, now);
+    for (let i = 0; i < 5; i++) await reserveLoginAttempt(hash, new Date(now.getTime() + 10 * MIN + i * 1000));
+    // The first 5 left the window, but the 5 refused ones from t+10m are still in it.
+    expect((await reserveLoginAttempt(hash, new Date(now.getTime() + 16 * MIN))).allowed).toBe(false);
+  });
+
+  it("allowed again after the window", async () => {
+    const hash = freshHash();
+    const now = new Date();
+    await attempt(hash, 6, now);
+    expect((await reserveLoginAttempt(hash, new Date(now.getTime() + 16 * MIN))).allowed).toBe(true);
   });
 
   it("success clears failures", async () => {
     const hash = freshHash();
     const now = new Date();
-    await fail(hash, 4, now);
-    await recordLoginAttempt(hash, true, new Date(now.getTime() + 5000));
-    await fail(hash, 4, new Date(now.getTime() + 6000));
-    await expect(checkLoginAllowed(hash, new Date(now.getTime() + 20_000))).resolves.toEqual({ allowed: true });
+    await attempt(hash, 4, now);
+    const ok = await reserveLoginAttempt(hash, new Date(now.getTime() + 5000));
+    if (!ok.allowed) throw new Error("expected allowed");
+    await markLoginSuccess(hash, ok.attemptId, new Date(now.getTime() + 5000));
+    expect(await attempt(hash, 5, new Date(now.getTime() + 6000))).toEqual([true, true, true, true, true]);
+    const rows = await db.select().from(loginAttempts).where(inArray(loginAttempts.ipHash, [hash]));
+    expect(rows.filter((row) => row.success).map((row) => row.id)).toEqual([ok.attemptId]);
   });
 
-  it("failures of another hash do not count", async () => {
+  it("other hash does not count", async () => {
     const hash = freshHash();
     const other = freshHash();
     const now = new Date();
-    await fail(other, 5, now);
-    await expect(checkLoginAllowed(hash, new Date(now.getTime() + 5000))).resolves.toEqual({ allowed: true });
-    expect((await checkLoginAllowed(other, new Date(now.getTime() + 5000))).allowed).toBe(false);
+    await attempt(other, 6, now);
+    expect((await reserveLoginAttempt(hash, new Date(now.getTime() + 7000))).allowed).toBe(true);
+    expect((await reserveLoginAttempt(other, new Date(now.getTime() + 7000))).allowed).toBe(false);
+  });
+
+  it("parallel attempts cannot exceed 5", async () => {
+    const hash = freshHash();
+    const now = new Date();
+    const results = await Promise.all(Array.from({ length: 10 }, () => reserveLoginAttempt(hash, now)));
+    expect(results.filter((result) => result.allowed).length).toBeLessThanOrEqual(5);
   });
 
   it("3 messages allowed then 4th refused in the same hour", async () => {
@@ -115,15 +142,14 @@ describe.skipIf(!TEST_URL)("rate limits (real db)", () => {
     await expect(insertMessageIfAllowed(hash, input, new Date(now.getTime() + 5000))).resolves.toBe(true);
   });
 
-  it("unknown ip bucket is rate limited too", async () => {
+  it("unknown ip bucket is limited", async () => {
     // The unknown bucket is shared across tests; start from a clean slate.
     const hash = hashIp(null);
     used.push(hash);
     await db.delete(loginAttempts).where(inArray(loginAttempts.ipHash, [hash]));
     await db.delete(messages).where(inArray(messages.ipHash, [hash]));
     const now = new Date();
-    await fail(hash, 5, now);
-    expect((await checkLoginAllowed(hash, new Date(now.getTime() + 5000))).allowed).toBe(false);
+    expect(await attempt(hash, 6, now)).toEqual([true, true, true, true, true, false]);
     for (let i = 0; i < 3; i++) await insertMessageIfAllowed(hash, input, new Date(now.getTime() + i * 1000));
     await expect(insertMessageIfAllowed(hash, input, new Date(now.getTime() + 5000))).resolves.toBe(false);
   });
