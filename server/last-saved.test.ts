@@ -11,6 +11,11 @@ it("upserts singleton lastSavedAt using database now on insert and conflict", as
 it("batches a supplied content write before the timestamp in one transaction", async () => {
  const write = {} as NonNullable<Parameters<typeof touchLastSaved>[0]>; await touchLastSaved(write); expect(mocks.batch).toHaveBeenCalledExactlyOnceWith([write, mocks.conflict.mock.results[0].value]); expect(mocks.persisted).not.toHaveBeenCalled();
 });
+it("batches reorder writes and timestamp flat in one transaction", async () => {
+ const writes = [{ first: true }, { second: true }] as unknown as NonNullable<Parameters<typeof touchLastSaved>[0]>;
+ await touchLastSaved(writes);
+ expect(mocks.batch).toHaveBeenCalledExactlyOnceWith([...writes as unknown as object[], mocks.conflict.mock.results[0].value]);
+});
 it("propagates batch failure so callers cannot delete old blobs", async () => {
  mocks.batch.mockRejectedValueOnce(new Error("failed")); await expect(touchLastSaved({} as NonNullable<Parameters<typeof touchLastSaved>[0]>)).rejects.toThrow("failed");
 });
