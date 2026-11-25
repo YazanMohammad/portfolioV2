@@ -3,6 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Switch, Route } from "wouter";
 import { RequireAdmin } from "@/components/admin/RequireAdmin";
 import { makeQueryClient } from "@/lib/admin/queries";
+import AdminLogin from "@/pages/admin/login";
 
 function Placeholder() {
   return (
@@ -13,7 +14,6 @@ function Placeholder() {
 }
 
 const stub = (label: string): ComponentType => () => <p>{label}</p>;
-const AdminLogin = stub("Admin login");
 const Dashboard = stub("Dashboard");
 const Profile = stub("Profile");
 const Projects = stub("Projects");
