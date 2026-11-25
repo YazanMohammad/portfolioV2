@@ -5,6 +5,7 @@ import { RequireAdmin } from "@/components/admin/RequireAdmin";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { makeQueryClient } from "@/lib/admin/queries";
 import AdminLogin from "@/pages/admin/login";
+import Projects from "@/pages/admin/projects";
 
 function Placeholder() {
   return (
@@ -17,7 +18,6 @@ function Placeholder() {
 const stub = (label: string): ComponentType => () => <p>{label}</p>;
 const Dashboard = stub("Dashboard");
 const Profile = stub("Profile");
-const Projects = stub("Projects");
 const Experience = stub("Experience");
 const Education = stub("Education");
 const Skills = stub("Skills");
