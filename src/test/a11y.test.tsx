@@ -54,7 +54,9 @@ function expectNamed(container: HTMLElement) {
 async function visit(path: string, ready: RegExp | string) {
   window.history.pushState({}, "", path);
   const view = render(<App />);
-  await screen.findByRole("heading", { level: 1, name: ready });
+  // App lazy-loads admin routes; the first date-fns/dashboard import can exceed
+  // Testing Library's 1s default on a cold Windows worker. Keep real UI checks.
+  await screen.findByRole("heading", { level: 1, name: ready }, { timeout: 5000 });
   return view;
 }
 
