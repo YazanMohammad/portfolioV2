@@ -17,6 +17,8 @@ vi.mock("@/pages/admin/experience", () => page("experience"));
 vi.mock("@/pages/admin/education", () => page("education"));
 vi.mock("@/pages/admin/skills", () => page("skills"));
 vi.mock("@/pages/admin/messages", () => page("messages"));
+vi.mock("@/pages/admin/site-text", () => page("site-text"));
+vi.mock("@/pages/admin/look", () => page("look"));
 import App from "./App";
 
 const table: [string, string][] = [
@@ -25,6 +27,8 @@ const table: [string, string][] = [
   ["/admin", "login"],
   ["/admin/dashboard", "dashboard"],
   ["/admin/profile", "profile"],
+  ["/admin/site-text", "site-text"],
+  ["/admin/look", "look"],
   ["/admin/projects", "projects"],
   ["/admin/experience", "experience"],
   ["/admin/education", "education"],

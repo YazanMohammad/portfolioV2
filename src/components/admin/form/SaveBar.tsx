@@ -6,12 +6,13 @@ type Props = {
   formId: string;
   dirty: boolean;
   saving: boolean;
+  disabled?: boolean;
   formError: string | null;
   onSave: () => void | Promise<unknown>;
   onDiscard: () => void;
 };
 
-export function SaveBar({ formId, dirty, saving, formError, onSave, onDiscard }: Props) {
+export function SaveBar({ formId, dirty, saving, disabled = false, formError, onSave, onDiscard }: Props) {
   // Set synchronously so a second click or key repeat is ignored before React re-renders.
   const busy = useRef(false);
   const savingNow = useRef(saving);
@@ -22,7 +23,7 @@ export function SaveBar({ formId, dirty, saving, formError, onSave, onDiscard }:
   }, [saving]);
 
   const save = () => {
-    if (busy.current || savingNow.current || !dirty) return;
+    if (busy.current || savingNow.current || disabled || !dirty) return;
     busy.current = true;
     const result = onSave();
     if (result && typeof (result as Promise<unknown>).then === "function") {
@@ -39,11 +40,11 @@ export function SaveBar({ formId, dirty, saving, formError, onSave, onDiscard }:
   };
 
   useUnsavedGuard(formId, dirty);
-  useSaveShortcut(save, dirty && !saving);
+  useSaveShortcut(save, dirty && !saving && !disabled);
 
   return (
     <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t border-border bg-card px-4 py-3">
-      <Button type="button" onClick={save} disabled={!dirty || saving}>
+      <Button type="button" onClick={save} disabled={!dirty || saving || disabled}>
         {saving ? "Saving…" : "Save"}
       </Button>
       {dirty && (

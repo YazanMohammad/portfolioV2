@@ -14,6 +14,8 @@ const Skills = lazy(() => import("@/pages/admin/skills"));
 const Education = lazy(() => import("@/pages/admin/education"));
 const Experience = lazy(() => import("@/pages/admin/experience"));
 const Messages = lazy(() => import("@/pages/admin/messages"));
+const SiteText = lazy(() => import("@/pages/admin/site-text"));
+const Look = lazy(() => import("@/pages/admin/look"));
 const Profile = lazy(() => import("@/pages/admin/profile"));
 
 // One client for the whole app: site and admin share the cache and the admin 401 handler
@@ -39,6 +41,8 @@ export default function App() {
         <Route path="/projects/:slug" component={Project} />
         <Route path="/admin" component={AdminLogin} />
         <Route path="/admin/dashboard"><AdminRoute page={Dashboard} /></Route>
+        <Route path="/admin/site-text"><AdminRoute page={SiteText} /></Route>
+        <Route path="/admin/look"><AdminRoute page={Look} /></Route>
         <Route path="/admin/profile"><AdminRoute page={Profile} /></Route>
         <Route path="/admin/projects"><AdminRoute page={Projects} /></Route>
         <Route path="/admin/experience"><AdminRoute page={Experience} /></Route>

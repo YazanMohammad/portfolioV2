@@ -1,0 +1,30 @@
+import { it, expect, vi, beforeEach } from "vitest";
+import { screen, fireEvent, waitFor } from "@testing-library/react";
+import { renderWithProviders } from "@/test/render";
+import { AdminLayout } from "@/components/admin/AdminLayout";
+import { siteCopy } from "@/content/copy";
+import { themeDefaults } from "@shared/settings";
+vi.mock("@/lib/api", async () => ({...await vi.importActual("@/lib/api"),apiGet:vi.fn(),apiSend:vi.fn()}));
+import { apiGet, apiSend } from "@/lib/api";
+import SiteText from "./site-text";
+import Look from "./look";
+const settings = {copy:{},theme:{},defaults:{copy:siteCopy,theme:themeDefaults},updatedAt:null};
+beforeEach(()=>{vi.mocked(apiGet).mockImplementation(async path => path.includes("summary") ? {unreadCount:0} as never : settings as never);vi.mocked(apiSend).mockReset();});
+it("Site text saves a field and shows Saved", async()=>{
+ vi.mocked(apiSend).mockResolvedValue({...settings,copy:{work:{heading:"My work"}}});
+ renderWithProviders(<AdminLayout><SiteText/></AdminLayout>);
+ const field = await screen.findByLabelText("work.heading");
+ expect(field).toHaveAttribute("placeholder","Selected work");
+ fireEvent.change(field,{target:{value:"My work"}});
+ fireEvent.click(screen.getByRole("button",{name:"Save"}));
+ await waitFor(()=>expect(apiSend).toHaveBeenCalledWith("PUT","/api/admin/settings",expect.objectContaining({copy:expect.objectContaining({work:expect.objectContaining({heading:"My work"})})})));
+ expect(await screen.findByText("Saved")).toBeInTheDocument();
+});
+it("Look blocks saving failing contrast and shows live pair failures",async()=>{
+ renderWithProviders(<AdminLayout><Look/></AdminLayout>);
+ const text = await screen.findByLabelText("text hex");
+ fireEvent.change(text,{target:{value:"#0c0c0c"}});
+ expect(screen.getByRole("button",{name:"Save"})).toBeDisabled();
+ expect(screen.getByText(/text\/bg:.*Fail/)).toBeInTheDocument();
+ fireEvent.click(screen.getByRole("button",{name:"Save"}));expect(apiSend).not.toHaveBeenCalled();
+});

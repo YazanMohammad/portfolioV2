@@ -14,6 +14,8 @@ import { cn } from "@/lib/utils";
 
 const ITEMS: { to: string; label: string; icon: LucideIcon }[] = [
   { to: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/admin/site-text", label: "Site text", icon: User },
+  { to: "/admin/look", label: "Look", icon: Sparkles },
   { to: "/admin/profile", label: "Profile", icon: User },
   { to: "/admin/projects", label: "Projects", icon: FolderKanban },
   { to: "/admin/experience", label: "Experience", icon: Briefcase },
