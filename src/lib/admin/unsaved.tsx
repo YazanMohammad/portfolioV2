@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 type Guard = {
+  dirty: boolean;
   setDirty: (id: string, dirty: boolean) => void;
   /** Runs `action` now when clean; otherwise asks first. */
   run: (action: () => void) => void;
@@ -56,7 +57,7 @@ export function UnsavedProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [dirtyCount]);
 
-  const value = useMemo(() => ({ setDirty, run }), [setDirty, run]);
+  const value = useMemo(() => ({ setDirty, run, dirty: dirtyCount > 0 }), [setDirty, run, dirtyCount]);
 
   return (
     <GuardContext.Provider value={value}>
@@ -84,6 +85,8 @@ export function UnsavedProvider({ children }: { children: ReactNode }) {
     </GuardContext.Provider>
   );
 }
+
+export function usePageDirty() { return useContext(GuardContext)?.dirty ?? false; }
 
 /** Registers a form as dirty while `dirty` is true. */
 export function useUnsavedGuard(id: string, dirty: boolean): void {

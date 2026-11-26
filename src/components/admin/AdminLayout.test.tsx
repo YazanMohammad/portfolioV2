@@ -32,6 +32,19 @@ function setMobile(mobile: boolean) {
   })) as unknown as typeof window.matchMedia;
 }
 
+import { SaveBar } from "./form/SaveBar";
+import { useState } from "react";
+import { fireEvent } from "@testing-library/react";
+it("marks the dirty page and saves with Ctrl+S", async()=>{
+  vi.mocked(apiGet).mockResolvedValue(summary(0));setMobile(false);
+  const save=vi.fn();
+  function Form(){const [dirty,setDirty]=useState(false);return <><input aria-label="Draft" onChange={()=>setDirty(true)}/><SaveBar formId="test" dirty={dirty} saving={false} formError={null} onSave={()=>{save();setDirty(false);}} onDiscard={()=>setDirty(false)}/></>;}
+  renderWithProviders(<AdminLayout><Form/></AdminLayout>,{path:"/admin/profile"});
+  fireEvent.change(screen.getByLabelText("Draft"),{target:{value:"new"}});
+  expect(await screen.findByLabelText("Profile has unsaved changes")).toBeInTheDocument();
+  fireEvent.keyDown(document,{key:"s",ctrlKey:true});expect(save).toHaveBeenCalledOnce();
+  await waitFor(()=>expect(screen.queryByLabelText("Profile has unsaved changes")).toBeNull());
+});
 const LINKS = ["Dashboard", "Profile", "Projects", "Experience", "Education", "Skills"];
 
 describe("AdminLayout", () => {

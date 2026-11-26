@@ -43,7 +43,7 @@ export function SaveBar({ formId, dirty, saving, disabled = false, formError, on
   useSaveShortcut(save, dirty && !saving && !disabled);
 
   return (
-    <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t border-border bg-card px-4 py-3">
+    <div className="admin-savebar sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t border-border bg-card px-4 py-3">
       <Button type="button" onClick={save} disabled={!dirty || saving || disabled}>
         {saving ? "Saving…" : "Save"}
       </Button>
