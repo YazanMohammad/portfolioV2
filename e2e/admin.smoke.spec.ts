@@ -30,7 +30,7 @@ test("admin edits, public reflects, contact message round trip", async ({ page, 
   const original = await field.inputValue();
   await field.fill(summary);
   await page.keyboard.press("Control+S");
-  await expect(page.getByText("Saved").first()).toBeVisible();
+  await expect(page.getByText("Saved", { exact: true }).first()).toBeVisible();
 
   // 3. public site shows it
   await expectSummaryEventually(page, "/projects/portfolio-v1", summary);
@@ -41,7 +41,7 @@ test("admin edits, public reflects, contact message round trip", async ({ page, 
   await page.getByText("Portfolio V1").first().click();
   await page.getByLabel("Summary").fill(original);
   await page.keyboard.press("Control+S");
-  await expect(page.getByText("Saved").first()).toBeVisible();
+  await expect(page.getByText("Saved", { exact: true }).first()).toBeVisible();
 
   // 5. contact form from a fresh context
   const anon = await browser.newContext();

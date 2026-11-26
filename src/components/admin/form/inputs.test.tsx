@@ -346,9 +346,18 @@ describe("Markdown", () => {
     const { container } = render(<MarkdownPreview source="![x](data:image/png;base64,AAAA)" />);
     expect(container.querySelector("img")).toBeNull();
   });
-  it("https image is kept", () => {
+  it("https image is dropped (CSP allows only same-origin images)", () => {
     const { container } = render(<MarkdownPreview source="![x](https://example.com/a.png)" />);
-    expect(container.querySelector("img")).toHaveAttribute("src", "https://example.com/a.png");
+    expect(container.querySelector("img")).toBeNull();
+  });
+  it("/api/files image is kept", () => {
+    const { container } = render(<MarkdownPreview source="![x](/api/files/abc123.png)" />);
+    expect(container.querySelector("img")).toHaveAttribute("src", "/api/files/abc123.png");
+  });
+  it("preview uses prose-invert on the dark card, not dark:prose-invert", () => {
+    const { container } = render(<MarkdownPreview source="# Hi" />);
+    expect(container.firstElementChild).toHaveClass("prose-invert");
+    expect(container.firstElementChild?.className).not.toContain("dark:");
   });
   it("javascript: link renders no anchor with that href", () => {
     const { container } = render(<MarkdownPreview source="[x](javascript:alert(1))" />);

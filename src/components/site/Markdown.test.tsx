@@ -21,12 +21,12 @@ describe("Markdown", () => {
     expect(screen.getByRole("link", { name: "local" })).toHaveAttribute("href", "/projects/demo");
   });
 
-  it.each(["http://example.com/p.png", "//example.com/p.png", "/other/p.png", "/api/files/", "/api/files/../x", "/api/files/%0Ax", "/api/files/x?next=bad", "/api/files/x\\\\bad", "data:image/png;base64,abc"])("rejects image source %s", (src) => {
+  it.each(["https://example.com/p.png", "http://example.com/p.png", "//example.com/p.png", "/other/p.png", "/api/files/", "/api/files/../x", "/api/files/%0Ax", "/api/files/x?next=bad", "/api/files/x\\\\bad", "data:image/png;base64,abc"])("rejects image source %s", (src) => {
     const { container } = render(<Markdown source={`![unsafe](<${src}>)`} />);
     expect(container.querySelector("img")).toBeNull();
   });
 
-  it.each(["https://example.com/p.png", "/api/files/folder%2Fphoto.png"])("allows image source %s", (src) => {
+  it.each(["/api/files/folder%2Fphoto.png"])("allows image source %s", (src) => {
     render(<Markdown source={`![Picture](${src})`} />);
     expect(screen.getByRole("img", { name: "Picture" })).toHaveAttribute("src", src);
   });
