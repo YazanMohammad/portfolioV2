@@ -1,3 +1,4 @@
+
 import type { ReactNode } from "react";
 import type { PublicContent } from "@shared/index";
 import { siteCopy } from "@/content/copy";
@@ -11,8 +12,8 @@ export function navSections(content: PublicContent): NavSection[] {
   const has = sectionsPresent(content);
   const list: (NavSection | false)[] = [
     has.work && { id: "work", label: n.work },
-    has.experience && { id: "experience", label: n.experience },
     has.skills && { id: "skills", label: n.skills },
+    has.experience && { id: "experience", label: n.experience },
     has.about && { id: "about", label: n.about },
     { id: "contact", label: n.contact },
   ];

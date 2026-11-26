@@ -19,8 +19,8 @@ export default function Home() {
       <meta name="description" content={profile.intro} />
       <Hero profile={profile} projects={projects} />
       {has.work && <WorkSection projects={projects} />}
-      {has.experience && <TimelineSection experience={experience} education={education} />}
       {has.skills && <SkillsSection skills={skills} />}
+      {has.experience && <TimelineSection experience={experience} education={education} />}
       {has.about && <AboutSection profile={profile} />}
     </SiteLayout>
   );

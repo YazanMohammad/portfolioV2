@@ -24,7 +24,7 @@ describe("Home", () => {
     renderWithClient(<Home />);
     await waitFor(() => expect(vi.mocked(apiGet)).toHaveBeenCalled());
     const c = siteCopy;
-    expect(h2s()).toEqual([c.work.heading, c.timeline.heading, c.skills.heading, c.about.heading, c.contact.heading]);
+    expect(h2s()).toEqual([c.work.heading, c.skills.heading, c.timeline.heading, c.about.heading, c.contact.heading]);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(content.profile.name);
   });
 
@@ -40,7 +40,7 @@ describe("Home", () => {
     const { client } = renderWithClient(<Home />);
     await waitFor(() => expect(client.getQueryState(["content"])?.status).toBe("error"), { timeout: 4000 });
     expect(vi.mocked(apiGet).mock.calls.length).toBeGreaterThan(1); // retried, then gave up
-    expect(screen.getByText(content.profile.intro)).toBeInTheDocument();
+    expect(screen.getByText((_, element) => element?.tagName === "P" && element.textContent === content.profile.intro)).toBeInTheDocument();
     expect(document.querySelector("h1")).toHaveTextContent(content.profile.name);
     expect(screen.queryByRole("link", { name: "Download CV" })).toBeNull();
   });

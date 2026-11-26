@@ -24,7 +24,7 @@ describe("SkillsSection", () => {
   });
   it("keeps every skill as plain text even when an icon is supplied", () => {
     const {container}=render(<SkillsSection skills={[sk("TypeScript","Languages","typescript"),sk("LLMs","Tools",null)]}/>);
-    expect(screen.getByText("TypeScript")).toBeInTheDocument(); expect(screen.getByText("LLMs")).toBeInTheDocument();
+    expect(screen.getByText("TypeScript", { selector: "li" })).toBeInTheDocument(); expect(screen.getByText("LLMs", { selector: "li" })).toBeInTheDocument();
     expect(container.querySelector("img,svg")).toBeNull();
   });
   it("has no levels, bars or percentages", () => {

@@ -28,7 +28,7 @@ describe("editorial public site", () => {
   });
   it("typesets skills without icon tiles", () => {
     const {container}=render(<SkillsSection skills={content.skills} />);
-    content.skills.forEach(s=>expect(screen.getByText(s.name)).toBeInTheDocument());
+    content.skills.forEach(s=>expect(screen.getByText(s.name, { selector: "li" })).toBeInTheDocument());
     expect(container.querySelector("img, svg")).toBeNull();
   });
   it("never associates AI Engineer with dates or an employer, or prints education metrics", () => {
