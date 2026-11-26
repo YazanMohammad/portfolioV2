@@ -7,11 +7,11 @@ export function Nav({ sections, name = "" }: { sections: NavSection[]; name?: st
   const [open,setOpen]=useState(false);
   const id=useId();
   const toggle=useRef<HTMLButtonElement>(null);
-  return <header className="nav"><div className="wrap nav__bar">
+  return <header className="nav" onKeyDown={e=>{if(e.key==="Escape"){setOpen(false);toggle.current?.focus();}}}><div className="wrap nav__bar">
     <a className="skip-link" href="#top">{siteCopy.skipLink}</a>
     <a className="nav__logo" href="/#top">{name}</a>
-    <button ref={toggle} className="nav__toggle" type="button" aria-expanded={open} aria-controls={id} aria-label={siteCopy.menuLabel} onClick={()=>setOpen(!open)}> {open ? "Close −" : "Index +"}</button>
-    <nav id={id} className={`nav__links${open ? " is-open" : ""}`} aria-label={siteCopy.mainNavLabel} onKeyDown={e=>{if(e.key==="Escape"){setOpen(false);toggle.current?.focus();}}}>
+    <button ref={toggle} className="nav__toggle" type="button" aria-expanded={open} aria-controls={id} onClick={()=>setOpen(!open)}>{open ? "Close −" : "Index +"}</button>
+    <nav id={id} className={`nav__links${open ? " is-open" : ""}`} aria-label={siteCopy.mainNavLabel}>
       {sections.map(s=><a key={s.id} href={`#${s.id}`} onClick={()=>setOpen(false)}>{s.label}</a>)}
     </nav>
   </div></header>;

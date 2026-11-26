@@ -55,4 +55,30 @@ describe("Hero", () => {
     expect(container.textContent).not.toContain("Jordan, ");
   });
 
+  it("lists project titles as numbered contents linked to their rows", () => {
+    const { container } = view();
+    const contents = screen.getByRole("navigation", { name: "Project contents" });
+    content.projects.forEach((project, index) => {
+      const link = contents.querySelectorAll("a")[index];
+      expect(link).toHaveTextContent(`${String(index + 1).padStart(2, "0")} ${project.title}`);
+      expect(link).toHaveAttribute("href", `#project-${project.slug}`);
+    });
+    expect(contents.querySelectorAll("a")).toHaveLength(content.projects.length);
+    expect(container.textContent).not.toContain("I build for the web.");
+  });
+
+  it("uses supplied API projects rather than a hard-coded contents list", () => {
+    const project = { ...content.projects[0], id: 700, slug: "api-title", title: "API Project 12" };
+    view({}, [project]);
+    const contents = screen.getByRole("navigation", { name: "Project contents" });
+    expect(contents.querySelectorAll("a")).toHaveLength(1);
+    expect(contents.querySelector("a")).toHaveTextContent("01 API Project 12");
+    expect(contents.querySelector("a")).toHaveAttribute("href", "#project-api-title");
+    expect(screen.queryByText("Chat App")).toBeNull();
+  });
+
+  it("omits contents for zero projects", () => {
+    view({}, []);
+    expect(screen.queryByRole("navigation", { name: "Project contents" })).toBeNull();
+  });
 });

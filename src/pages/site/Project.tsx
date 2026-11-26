@@ -7,6 +7,7 @@ import { fileUrl } from "@/lib/api";
 import { safeHref } from "@/lib/site/safe-href";
 import { useProject, useSiteContent } from "@/lib/site/use-content";
 import NotFound from "./NotFound";
+import { ProjectTitle } from "@/components/site/ProjectTitle";
 import "@/styles/project.css";
 
 export default function Project() {
@@ -26,8 +27,8 @@ export default function Project() {
         <div className="wrap stack-6">
           <title>{`${title} | ${content.profile.name}`}</title>
           {summary && <meta name="description" content={summary} />}
-          <Link className="link" href="/#work">{siteCopy.project.back}</Link>
-          <h1>{title}</h1>
+          <Link className="text-link" href="/#work">{siteCopy.project.back}</Link>
+          <h1><ProjectTitle title={title}/></h1>
           {summary && <p className="measure">{summary}</p>}
           {isError && <p role="alert">{siteCopy.project.loadError}</p>}
           {project && !isError && <>

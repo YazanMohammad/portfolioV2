@@ -39,8 +39,8 @@ describe("profile copy", () => {
     expect(text).not.toMatch(/\b(RFP|tender|OCR)\b/i);
   });
 
-  it("has a static hero heading",() => {
-    expect(siteCopy.hero.heading).toBe("I build for the web.");
+  it("does not retain the removed hero tagline",() => {
+    expect(siteCopy.hero).not.toHaveProperty("heading");
   });
 
   it("starts the hero buttons with a button verb", () => {

@@ -22,7 +22,6 @@ export const siteCopy = {
     contact: "Contact",
   },
   hero: {
-    heading: "I build for the web.",
     primary: "See my work",
     secondary: "Download CV",
     emailLabel: "Email me",

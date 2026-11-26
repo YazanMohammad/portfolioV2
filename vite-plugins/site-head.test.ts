@@ -81,7 +81,8 @@ describe("siteHead transformIndexHtml", () => {
 
   it("has the static hero with no CV button and no Replit mention", () => {
     const out = transform();
-    expect(out).toContain("I build for the web.");
+    expect(out).not.toContain("I build for the web.");
+    expect(out).not.toContain("hero__note");
     expect(out).not.toMatch(/download cv/i);
     expect(out).not.toMatch(/replit/i);
   });

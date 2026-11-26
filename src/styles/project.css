@@ -1,5 +1,10 @@
 .site-shell main > .project-detail.section { height: auto; min-height: 65vh; padding-top: 56px; }
 .site-shell .project-detail { overflow-wrap: anywhere; }
+.site-shell .project-detail > .wrap { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); column-gap: 24px; }
+.site-shell .project-detail > .wrap > * { grid-column: 4 / 13; }
+.site-shell .project-detail > .wrap > .text-link { grid-column: 1 / 4; grid-row: 1; align-self: start; }
+.site-shell .project-detail > .wrap > h1 { grid-row: 1; margin-top: 0; }
+@media(max-width:800px) { .site-shell .project-detail > .wrap { display: block; } .site-shell .project-detail > .wrap > h1 { margin-top: 32px; } }
 .site-shell .project-detail h1 { font-size: clamp(64px,8vw,115px); max-width: 16ch; margin-top: 40px; }
 .site-shell .project-detail h1 + p { font-size: 22.5px; line-height: 1.55; max-width: 48ch; margin-top: 32px; }
 .site-shell .project-facts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; padding: 32px 0; margin-top: 48px; border-block: 1px solid var(--line); }
@@ -25,7 +30,7 @@
 .site-shell .markdown ul { list-style: disc; }
 .site-shell .markdown ol { list-style: decimal; }
 .site-shell .markdown li + li { margin-top: 8px; }
-.site-shell .markdown a { text-decoration: underline; }
+.site-shell .markdown a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
 .site-shell .markdown blockquote { border-left: 2px solid var(--accent); padding-left: 24px; margin-inline: 0; font: italic 400 28.125px/1.35 var(--font-display); }
 .site-shell .markdown code { font-size: .85em; }
 .site-shell .markdown :is(th,td) { padding: 12px; border-bottom: 1px solid var(--line); text-align: left; }

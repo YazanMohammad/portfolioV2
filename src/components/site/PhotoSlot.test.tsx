@@ -48,6 +48,6 @@ describe("PhotoSlot", () => {
 describe("site.css colours", () => {
   it("has no literal colours", () => {
     const css = readFileSync(path.resolve(import.meta.dirname, "site.css"), "utf8");
-    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\(|\b(black|white)\b/i);
+    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\(|(?<![\w-])(black|white)(?![\w-])/i);
   });
 });

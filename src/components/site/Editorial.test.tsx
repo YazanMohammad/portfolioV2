@@ -17,7 +17,7 @@ describe("editorial public site", () => {
   });
   it("opens and closes the mobile anchor index in React", () => {
     render(<Nav name={content.profile.name} sections={[{id:"work",label:"Work"},{id:"contact",label:"Contact"}]} />);
-    const toggle=screen.getByRole("button",{name:"Menu"});
+    const toggle=screen.getByRole("button",{name:"Index +"});
     fireEvent.click(toggle); expect(toggle).toHaveAttribute("aria-expanded","true");
     fireEvent.click(screen.getByRole("link",{name:"Work"})); expect(toggle).toHaveAttribute("aria-expanded","false");
   });
@@ -35,6 +35,21 @@ describe("editorial public site", () => {
     const ai={...content.experience[0],company:"Private employer",startDate:"2026-01",endDate:null};
     render(<TimelineSection experience={[ai,content.experience[1]]} education={content.education} />);
     expect(screen.queryByText("Private employer")).toBeNull();expect(screen.queryByText(/2026/)).toBeNull();expect(screen.queryByText(/GPA/)).toBeNull();expect(screen.getByText(/Xocialive/)).toBeInTheDocument();
+  });
+  it("keeps the editorial link, numeral, margin and grid contracts", () => {
+    const css = readFileSync("src/components/site/site.css", "utf8");
+    expect(css).not.toContain("scaleX(.25)");
+    expect(css).toContain(":focus-visible::after");
+    expect(css).toContain("text-decoration-thickness: 1px");
+    expect(css).toContain(".skills__group li { white-space: nowrap; }");
+    expect(css).toContain(".project-margin { grid-column: 1 / 4;");
+    expect(css).toContain(".hero__intro { grid-column: 4 / 11;");
+    const { container } = render(<WorkSection projects={content.projects.map((p, index) => ({ ...p, id: 99 + index * 3 }))} />);
+    container.querySelectorAll(".project-entry").forEach((row, index) => {
+      expect(row).toHaveAttribute("id", `project-${content.projects[index].slug}`);
+      expect(row.querySelector(".type-plate")).toHaveClass(`type-plate--${index % 3}`);
+    });
+    expect(container.querySelector(".project-text h3 .num")).toHaveTextContent("1");
   });
   it("removes the kit and scopes the new palette away from admin", () => {
     const html=readFileSync("index.html","utf8");expect(html).not.toMatch(/data-kit|boot\.js|\/assets\//);

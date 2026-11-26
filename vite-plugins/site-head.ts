@@ -32,10 +32,9 @@ export function renderHeroExtras(profile: Profile): { cv: string; meta: string }
   const mailHref = safeHref(`mailto:${profile.email}`, { allowMailto: true });
   const parts = [
     profile.availabilityText ? `<span class="hero__status">${escapeHtml(profile.availabilityText)}</span>` : "",
-    profile.location ? `<span>${escapeHtml(profile.location)}</span>` : "",
     mailHref ? `<a class="link" href="${escapeHtml(mailHref)}">${escapeHtml(siteCopy.hero.emailLabel)}</a>` : "",
   ].join("");
-  return { cv, meta: `<p class="hero__meta">${parts}</p>` };
+  return { cv, meta: `<p class="hero__extras">${parts}</p>` };
 }
 
 export function siteHead(options: { fallbackPath: string; siteOrigin?: string }): Plugin {
@@ -57,12 +56,12 @@ export function siteHead(options: { fallbackPath: string; siteOrigin?: string })
         return html
           .replace("<!--site:cv-->", () => extras.cv)
           .replace("<!--site:meta-->", () => extras.meta)
+          .replace("<!--site:location-->", () => profile.location ? `<p class="eyebrow">${escapeHtml(profile.location)}</p>` : "")
           .replace("<!--site:jsonld-->", () => `<script type="application/ld+json">${jsonLd}</script>`)
           .replace("<!--site:origin-->", () => originTags)
           .replace(/%SITE_NAME%/g, () => escapeHtml(profile.name))
           .replace(/%SITE_HEADLINE%/g, () => escapeHtml(profile.headline))
           .replace(/%SITE_INTRO%/g, () => escapeHtml(profile.intro))
-          .replace(/%SITE_HEROHEADING%/g, () => escapeHtml(siteCopy.hero.heading))
           .replace(/%SITE_SKIP%/g, () => escapeHtml(siteCopy.skipLink));
       },
     },
