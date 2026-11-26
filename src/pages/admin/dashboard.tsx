@@ -1,3 +1,4 @@
+import { DashboardOverview } from "@/components/admin/DashboardOverview";
 import type { FillInItem } from "@shared/index";
 import { format, formatDistanceToNow } from "date-fns";
 import { enUS } from "date-fns/locale";
@@ -63,8 +64,9 @@ export default function AdminDashboard() {
   const data = summary.data;
   const recent = [...data.recentMessages].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 3);
   return (
-    <div className="space-y-6 font-sans text-sm text-foreground">
+    <div className="admin-dashboard space-y-6 font-sans text-sm text-foreground">
       <h1 className="text-2xl font-semibold">Dashboard</h1>
+      <DashboardOverview unread={data.unreadCount}/>
       <section aria-labelledby="dashboard-messages" className={panelClass}>
         <h2 id="dashboard-messages" className="font-semibold">Messages</h2>
         <p className="mt-2 text-muted-foreground">{data.unreadCount ? `${data.unreadCount} unread` : "No unread messages"}</p>

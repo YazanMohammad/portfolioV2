@@ -1,9 +1,10 @@
+import { sanitizeOverrides } from "../../shared/settings-sanitize";
 import type { Config } from "@netlify/functions";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../../db/client";
 import { siteSettings } from "../../db/schema";
-import { CopyOverrides, ThemeOverrides, SettingsInput, themeDefaults, sanitizeOverrides } from "../../shared/settings";
+import { CopyOverrides, ThemeOverrides, SettingsInput, themeDefaults } from "../../shared/settings";
 import { siteCopy } from "../../src/content/copy";
 import { adminHandler } from "../../server/handlers";
 import { fail, json, notFound, readJson } from "../../server/http";

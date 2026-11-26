@@ -13,7 +13,7 @@ import { useSiteContent } from "@/lib/site/use-content";
 export default function Home() {
   const { content } = useSiteContent();
   const { profile, projects, experience, education, skills } = content;
-  const copy = mergeSettings(content.settings).copy;
+  const copy = content.settings?.copy ?? mergeSettings().copy;
   const has = sectionsPresent(content);
   return (
     <SiteLayout content={content} contactForm={<ContactSection profile={profile} />}>

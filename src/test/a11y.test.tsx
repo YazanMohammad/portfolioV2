@@ -74,7 +74,7 @@ describe("admin accessibility", () => {
     ["experience", "/admin/experience", /experience/i],
     ["education", "/admin/education", /education/i],
     ["skills", "/admin/skills", /skills/i],
-    ["messages", "/admin/messages", /messages/i],
+    ["messages", "/admin/messages", /inbox/i],
   ];
 
   for (const [name, path, heading] of pages) {

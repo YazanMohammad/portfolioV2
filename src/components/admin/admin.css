@@ -81,5 +81,12 @@
 .admin-reorder {display:flex;flex-direction:column;}
 .admin-reorder button {height:26px;width:28px;display:grid;place-items:center;}
 .admin-visibility {display:flex;align-items:center;gap:10px;color:#a3a3a3;font:10px "JetBrains Mono",monospace;}
+.admin-dashboard {display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+.admin-dashboard > h1,.admin-dashboard > div {grid-column:1/-1;}
+.admin-dashboard > section {margin-top:0!important;min-width:0;}
+.admin-login h1 {font-family:"Archivo",Arial,sans-serif;}
+.admin-login input {min-height:44px;}
+.admin-login form {background:#141414;border-color:#262626;padding:32px;}
+@media(max-width:767px){.admin-dashboard{grid-template-columns:1fr;}.admin-dashboard>h1,.admin-dashboard>div{grid-column:auto;}}
 @media(max-width:1000px){.admin-main {padding:28px 24px 80px;}.admin-look-layout,.admin-dashboard-grid{grid-template-columns:1fr;}.admin-preview-panel{position:relative;top:0;}.admin-sidebar{width:210px;}}
 @media(max-width:767px){.admin-main{padding:28px 18px 80px;}.admin-topbar{padding-inline:12px;min-height:64px;}.admin-last-saved{display:none;}.admin-text-layout{grid-template-columns:1fr;gap:12px;}.admin-section-rail{position:relative;top:0;flex-direction:row;overflow-x:auto;max-width:100%;padding-bottom:8px;}.admin-section-rail button{white-space:nowrap;gap:12px;border-left:0;border-bottom:2px solid transparent;}.admin-active fieldset{padding:18px;}.admin-savebar{bottom:0;gap:8px;}.admin-savebar::after{display:none;}.admin-savebar >span{font-size:12px;}.admin-copy-input{gap:8px;}.admin-copy-input button{padding-inline:12px;}.admin-dashboard-stats>div{padding:12px;}.admin-dashboard-stats strong{font-size:36px;}.admin-dashboard-stats .admin-kicker{font-size:9px;letter-spacing:0;}.admin-dashboard-top{display:block;}.admin-quick-links{grid-template-columns:1fr;}.admin-visibility>span{display:none;}.admin-list-row{flex-wrap:wrap;gap:8px!important;}.admin-list-thumb{width:44px;height:44px;}.admin-reorder{flex-direction:row;}.admin-reorder button{width:44px;height:44px;}.admin-main :is(button,a[role=button]){min-height:44px;}.admin-live-preview > .site-shell {width:1000px;zoom:calc(100cqw / 1000px);}}

@@ -1,3 +1,4 @@
+import { SectionLabel } from "./SectionLabel";
 import type { PublicContent } from "@shared/index";
 import { Dither } from "./Dither";
 import { useSiteCopy } from "@/lib/site/settings";
@@ -6,7 +7,7 @@ export function TimelineSection({experience,education}:{experience:PublicContent
   const siteCopy = useSiteCopy();
   if(!experience.length&&!education.length) return null;
   return <section className="section experience-band" id="experience" aria-labelledby="experience-h"><div className="wrap editorial-grid">
-    <Dither shape={1} className="section-art" /><div className="section-heading"><p className="eyebrow">{siteCopy.timeline.sectionLabel}</p><h2 id="experience-h">{siteCopy.timeline.heading}</h2></div>
+    <Dither shape={1} className="section-art" /><div className="section-heading"><p className="eyebrow"><SectionLabel text={siteCopy.timeline.sectionLabel}/></p><h2 id="experience-h">{siteCopy.timeline.heading}</h2></div>
     <div className="timeline">
     {experience.length>0 && <div className="timeline__group"><h3>{siteCopy.timeline.experience}</h3><ul className="rows">{experience.map(e=>{
       const ai=e.position.trim().toLowerCase()==="ai engineer";

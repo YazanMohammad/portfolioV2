@@ -42,7 +42,7 @@ describe("messages inbox", () => {
     await open();
     expect(await screen.findByText("<b>x</b> Next line")).toHaveClass("whitespace-pre-wrap");
     expect(container.querySelector("b")).toBeNull();
-    expect(screen.getByRole("link", { name: "Reply" })).toHaveAttribute("href", "mailto:a@b.co?subject=Re%3A%20Subject%201");
+    expect(screen.getByRole("link", { name: "Reply by email" })).toHaveAttribute("href", "mailto:a@b.co?subject=Re%3A%20Subject%201");
     expect(screen.getByRole("link", { name: "a@b.co" })).toHaveAttribute("href", "mailto:a@b.co");
     await waitFor(() => expect(apiSend).toHaveBeenCalledTimes(1));
     expect(apiSend).toHaveBeenCalledWith("PATCH", "/api/admin/messages/1", { isRead: true });
@@ -52,14 +52,14 @@ describe("messages inbox", () => {
   });
   it("opens a read message from query without PATCH", async () => {
     renderInbox("/admin/messages?open=2");
-    expect(await screen.findByRole("link", { name: "Reply" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Reply by email" })).toBeInTheDocument();
     expect(apiSend).not.toHaveBeenCalled();
   });
   it("handles unknown and malformed query ids safely", async () => {
     const view = renderInbox("/admin/messages?open=999");
     expect(await screen.findByText("Message not found.")).toBeInTheDocument();
     view.navigate("/admin/messages?open=1garbage");
-    expect(screen.queryByRole("link", { name: "Reply" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Reply by email" })).not.toBeInTheDocument();
     expect(apiSend).not.toHaveBeenCalled();
   });
   it("archives from Unread and unarchives from Archived", async () => {
@@ -85,7 +85,7 @@ describe("messages inbox", () => {
     await userEvent.setup().click(within(dialog).getByRole("button", { name: "Delete message" }));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
     expect(apiSend).toHaveBeenLastCalledWith("DELETE", "/api/admin/messages/2");
-    expect(screen.queryByRole("link", { name: "Reply" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Reply by email" })).not.toBeInTheDocument();
   });
   it("Mark unread stays unread without auto-read until a new open transition", async () => {
     const view = renderInbox("/admin/messages?open=2");
@@ -117,7 +117,7 @@ describe("messages inbox", () => {
     vi.mocked(apiSend).mockRejectedValueOnce(new Error("Archive failed"));
     await userEvent.setup().click(await screen.findByRole("button", { name: "Archive" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Archive failed");
-    expect(screen.getByRole("link", { name: "Reply" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Reply by email" })).toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole("button", { name: "Archive" }));
     expect(await screen.findByRole("button", { name: "Unarchive" })).toBeEnabled();
   });
@@ -126,7 +126,7 @@ describe("messages inbox", () => {
     try {
       renderInbox("/admin/messages?open=2");
       const dialog = await screen.findByRole("dialog", { name: "Message" });
-      expect(within(dialog).getByRole("link", { name: "Reply" })).toBeInTheDocument();
+      expect(within(dialog).getByRole("link", { name: "Reply by email" })).toBeInTheDocument();
       await userEvent.setup().click(within(dialog).getByRole("button", { name: "Close" }));
       await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     } finally { media.mockRestore(); }
@@ -157,7 +157,7 @@ describe("messages inbox", () => {
     expect(screen.queryByText("Message not found.")).not.toBeInTheDocument();
     vi.mocked(apiGet).mockImplementation(get);
     await userEvent.setup().click(screen.getByRole("button", { name: "Retry selected message" }));
-    expect(await screen.findByRole("link", { name: "Reply" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Reply by email" })).toBeInTheDocument();
   });
   it("shows empty Unread copy", async () => {
     rows = [];

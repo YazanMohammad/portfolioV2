@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import type { PublicContent, PublicProject } from "@shared/index";
 import { apiGet, ApiRequestError } from "@/lib/api";
@@ -21,7 +22,8 @@ export function useSiteContent(): { content: PublicContent; source: "api" | "fal
     retry: retryOnce,
   });
   const content = data ?? fallback;
-  return { content: { ...content, settings: mergeSettings(content.settings) }, source: data ? "api" : "fallback", isPending };
+  const resolved = useMemo(()=>({...content, settings:mergeSettings(content.settings)}),[content]);
+  return { content: resolved, source: data ? "api" : "fallback", isPending };
 }
 
 export function useProject(slug: string): UseQueryResult<PublicProject, ApiRequestError> {

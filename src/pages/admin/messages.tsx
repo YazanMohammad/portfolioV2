@@ -32,7 +32,8 @@ export default function Messages() {
     navigate(`${location}${params.size ? `?${params}` : ""}`);
   };
   return <section className="space-y-4 text-sm">
-    <h1 className="text-xl font-semibold">Messages</h1>
+    <h1 className="text-xl font-semibold">Inbox</h1>
+    <p className="admin-page-intro">Messages from your site. Open one to read it, then reply by email.</p>
     <Tabs value={status} onValueChange={value => setStatus(value as MessageStatus)}>
       <TabsList aria-label="Message folders">
         <TabsTrigger value="unread">Unread</TabsTrigger><TabsTrigger value="all">All</TabsTrigger><TabsTrigger value="archived">Archived</TabsTrigger>

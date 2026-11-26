@@ -1,3 +1,4 @@
+import "@/components/admin/admin.css";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocation, useSearch } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
@@ -62,12 +63,14 @@ export default function AdminLogin() {
   }
 
   return (
-    <main className="min-h-screen grid place-items-center bg-background px-4 font-sans text-sm text-foreground">
+    <main className="admin-shell admin-login min-h-screen grid place-items-center bg-background px-4 font-sans text-sm text-foreground">
       <form
         onSubmit={onSubmit}
         className="w-full max-w-sm space-y-4 rounded-md border border-border p-6"
       >
-        <h1 className="text-lg font-semibold">Admin login</h1>
+        <p className="admin-kicker">Portfolio / Edit</p>
+        <h1 className="text-3xl font-semibold">Admin login</h1>
+        <p className="admin-field-hint">Sign in to update your work and read your messages.</p>
         <div role="alert" className="min-h-5 text-sm text-destructive" id="login-message">
           {message}
         </div>

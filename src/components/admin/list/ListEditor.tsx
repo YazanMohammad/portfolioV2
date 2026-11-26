@@ -1,14 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  DndContext,
-  KeyboardSensor,
-  PointerSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
-import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { useLocation, useSearch } from "wouter";
@@ -94,11 +84,6 @@ export function ListEditor<T extends Row, I>({ config }: { config: CollectionCon
   const rows = useMemo(() => [...(list.data ?? [])].sort((a, b) => a.sortOrder - b.sortOrder), [list.data]);
   const next = nextSortOrder(rows);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
-
   const fillIn = useMemo(() => {
     const ids = new Set<number>();
     for (const f of summary.data?.toFillIn ?? []) {
@@ -115,13 +100,6 @@ export function ListEditor<T extends Row, I>({ config }: { config: CollectionCon
       to,
     );
     reorder.mutate({ ids }, { onError: () => toast.error("Could not save the new order.") });
-  };
-
-  const onDragEnd = (e: DragEndEvent) => {
-    if (!e.over || e.active.id === e.over.id) return;
-    const from = rows.findIndex((r) => r.id === e.active.id);
-    const to = rows.findIndex((r) => r.id === e.over!.id);
-    if (from >= 0 && to >= 0) move(from, to);
   };
 
   const toggleVisible = (item: T, visible: boolean) => {
@@ -177,6 +155,7 @@ export function ListEditor<T extends Row, I>({ config }: { config: CollectionCon
         {rows.length > 0 && addButton}
       </header>
 
+      <p className="admin-page-intro">{collection === "projects" ? "Show the work you want people to see. Keep drafts hidden until they are ready." : "Keep the details current. Use the arrows to change the order on your site."}</p>
       {list.isPending && <p className="text-sm text-muted-foreground">Loading…</p>}
       {list.isError && (
         <p role="alert" className="text-sm text-destructive">
@@ -195,8 +174,7 @@ export function ListEditor<T extends Row, I>({ config }: { config: CollectionCon
       )}
 
       {rows.length > 0 && (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-          <SortableContext items={rows.map((r) => r.id)} strategy={verticalListSortingStrategy}>
+        <>
             <ul className="border-t border-border">
               {rows.map((item, i) => (
                 <SortableRow
@@ -204,6 +182,8 @@ export function ListEditor<T extends Row, I>({ config }: { config: CollectionCon
                   id={item.id}
                   title={config.rowTitle(item)}
                   subtitle={config.rowSubtitle(item)}
+                  featured={"featured" in item && Boolean(item.featured)}
+                  thumbnail={"imageKey" in item && typeof item.imageKey === "string" ? `/files/${encodeURIComponent(item.imageKey)}` : null}
                   isVisible={item.isVisible}
                   toFillIn={fillIn.has(item.id)}
                   isFirst={i === 0}
@@ -217,8 +197,7 @@ export function ListEditor<T extends Row, I>({ config }: { config: CollectionCon
                 />
               ))}
             </ul>
-          </SortableContext>
-        </DndContext>
+        </>
       )}
 
       <Sheet open={sheetOpen} onOpenChange={(o) => !o && guarded(close)}>

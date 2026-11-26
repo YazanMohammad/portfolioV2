@@ -38,7 +38,7 @@ export function MessageView({ initial, onSaved, onClose }: {
     <p>{message.name}</p>
     <a className="break-all underline" href={`mailto:${encodeURIComponent(message.email).replace(/%40/gi, "@")}`}>{message.email}</a>
     <div className="flex flex-wrap items-center gap-2">
-      <Button asChild variant="outline" className="h-9"><a href={replyHref(message)}>Reply</a></Button>
+      <Button asChild variant="outline" className="h-9"><a href={replyHref(message)}>Reply by email</a></Button>
       <Button variant="outline" className="h-9" disabled={busy} onClick={() => update({ isRead: !message.isRead })}>{message.isRead ? "Mark unread" : "Mark read"}</Button>
       <Button variant="outline" className="h-9" disabled={busy} onClick={() => update({ archived: !message.archivedAt })}>{message.archivedAt ? "Unarchive" : "Archive"}</Button>
       <Button variant="outline" className="h-9" disabled={busy} onClick={() => { deletion.reset(); setConfirm(true); }}>Delete</Button>

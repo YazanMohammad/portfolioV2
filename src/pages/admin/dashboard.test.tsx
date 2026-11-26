@@ -33,6 +33,13 @@ function renderDashboard() {
 }
 
 describe("AdminDashboard", () => {
+  it("shows shown and hidden project counts with the real hero preview",async()=>{
+    vi.mocked(apiGet).mockImplementation(async path=>path==='/api/admin/projects'?[{id:1,isVisible:true},{id:2,isVisible:false},{id:3,isVisible:true}]:summary);
+    renderDashboard();await screen.findByText('Projects shown');
+    expect(await screen.findByLabelText('2 projects shown')).toBeInTheDocument();
+    expect(screen.getByLabelText('1 projects hidden')).toBeInTheDocument();
+    expect(screen.getByLabelText('3 unread messages')).toBeInTheDocument();
+  });
   it("keeps zero counts visible and renders fewer than three messages with an empty-subject fallback", async () => {
     vi.mocked(apiGet).mockResolvedValue({ ...summary,
       counts: { projects: 0, experience: 0, education: 0, skills: 0, messages: 1 },
@@ -73,7 +80,7 @@ describe("AdminDashboard", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not load dashboard.");
     await userEvent.setup().click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("3 unread")).toBeInTheDocument();
-    expect(apiGet).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(apiGet).mock.calls.filter(([path])=>path === "/api/admin/summary")).toHaveLength(2);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
   it("shows no unread messages and an empty recent list", async () => {

@@ -1,7 +1,8 @@
+import { sanitizeOverrides } from "@shared/settings-sanitize";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { SettingsInput, toggleKeys, themeDefaults, derivePalette, longCopyKeys, sanitizeOverrides, type AdminSettings, type SiteTheme } from "@shared/settings";
+import { SettingsInput, toggleKeys, themeDefaults, derivePalette, longCopyKeys, type AdminSettings, type SiteTheme } from "@shared/settings";
 import { siteCopy } from "@/content/copy";
 import { apiGet, apiSend, ApiRequestError } from "@/lib/api";
 import { SaveBar } from "@/components/admin/form/SaveBar";

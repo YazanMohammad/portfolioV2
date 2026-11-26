@@ -102,6 +102,7 @@ export default function AdminProfile() {
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-semibold text-foreground">Profile</h1>
+      <p className="admin-page-intro">The introduction, links and files people see on your site.</p>
       {query.isError && (
         <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-destructive">
           <p>Could not refresh the profile. Your edits are still here.</p>
@@ -128,23 +129,25 @@ export default function AdminProfile() {
           }}
           className="min-w-0 space-y-4"
         >
-          <Section title="Hero">
-            <TextField form={form} name="name" label="Name" required maxLength={100} />
-            <TextField form={form} name="headline" label="Headline" required maxLength={80} />
-            <TextareaField form={form} name="intro" label="Intro" required rows={3} />
-            <SwitchField form={form} name="available" label="Available for work" />
-            <TextField form={form} name="availabilityText" label="Availability text" maxLength={120} />
+          <Section title="Basics">
+            <TextField form={form} name="name" label="Name" hint="Your name, set large at the top of the site." required maxLength={100} />
+            <TextField form={form} name="headline" label="Headline" hint="Your role, shown beside your name." required maxLength={80} />
           </Section>
-          <Section title="About">
+          <Section title="Intro and about">
+            <TextareaField form={form} name="intro" label="Intro" hint="A short introduction below your name." required rows={3} />
             <TextareaField form={form} name="about" label="About" hint="Leave a blank line between paragraphs." rows={8} />
           </Section>
-          <Section title="Contact">
-            <TextField form={form} name="email" label="Email" type="email" required />
-            <TextField form={form} name="location" label="Location" maxLength={100} />
-            <TextField form={form} name="githubUrl" label="GitHub URL" />
-            <TextField form={form} name="linkedinUrl" label="LinkedIn URL" />
+          <Section title="Availability">
+            <SwitchField form={form} name="available" label="Available for work" hint="Shows that you are open to new work." />
+            <TextField form={form} name="availabilityText" label="Availability text" hint="A short status below your introduction." maxLength={120} />
           </Section>
-          <Section title="Files">
+          <Section title="Links">
+            <TextField form={form} name="email" label="Email" hint="Where visitors can contact you." type="email" required />
+            <TextField form={form} name="location" label="Location" hint="Your city or country, beside your role." maxLength={100} />
+            <TextField form={form} name="githubUrl" label="GitHub URL" hint="The full address of your GitHub profile." />
+            <TextField form={form} name="linkedinUrl" label="LinkedIn URL" hint="The full address of your LinkedIn profile." />
+          </Section>
+          <Section title="Photo and CV">
             <ImageDropZone form={form} keyName="photoKey" altName="photoAlt" label="Photo" />
             <FileField form={form} name="cvKey" label="CV" accept="pdf" />
           </Section>

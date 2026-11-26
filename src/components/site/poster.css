@@ -80,7 +80,7 @@
 .site-shell .footer { --ink: var(--on-accent); --muted: var(--on-accent); --line: var(--on-accent); --bg: var(--palette-accent); --accent: var(--on-accent); background: var(--bg); color: var(--ink); padding: 80px 0 0; border: 0; }
 .site-shell .footer h2 { font: 900 clamp(64px,8vw,116px)/1 var(--font-display); font-stretch: 115%; letter-spacing: -.055em; max-width: none; }
 .site-shell .contact-arrow { grid-column: 2 / 4; font: 400 80px/1 var(--font-mono); align-self: start; }
-.site-shell .footer .section-art { top: 240px; width: 120px;  }
+.site-shell .footer .section-art { top: 240px; width: 120px; }
 .site-shell .footer :is(a,button,input,textarea):focus-visible { outline: 3px solid var(--on-accent); outline-offset: 5px; }
 .site-shell .footer .field__error { color: var(--on-accent); font-weight: 700; }
 .site-shell .footer a:hover { color: var(--on-accent); text-decoration: underline; }

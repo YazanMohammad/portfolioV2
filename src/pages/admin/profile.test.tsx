@@ -161,8 +161,8 @@ describe("AdminProfile", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Use a valid email address.")).toBeInTheDocument();
     expect(screen.getByLabelText(/^Email/)).toHaveAttribute("aria-invalid", "true");
-    expect(screen.getByLabelText(/^Email/)).toHaveAccessibleDescription("Use a valid email address.");
-    expect(document.getElementById(screen.getByLabelText(/^Email/).getAttribute("aria-describedby")!)).toHaveTextContent("Use a valid email address.");
+    expect(screen.getByLabelText(/^Email/)).toHaveAccessibleDescription(expect.stringContaining("Use a valid email address."));
+    expect(document.getElementById(screen.getByLabelText(/^Email/).getAttribute("aria-describedby")!.split(" ").at(-1)!)).toHaveTextContent("Use a valid email address.");
   });
 
   it("preserves edits during PUT and awaited refetch, rebasing unchanged fields to the saved response", async () => {

@@ -4,8 +4,8 @@ import { DndContext } from "@dnd-kit/core";
 import { SortableContext } from "@dnd-kit/sortable";
 import { SortableRow } from "./SortableRow";
 
-describe("SortableRow drag handle", () => {
-  it("hides only on hover-capable devices, never by breakpoint", () => {
+describe("SortableRow keyboard reorder", () => {
+  it("shows explicit move buttons without a drag handle", () => {
     const noop = () => {};
     render(
       <DndContext>
@@ -17,11 +17,9 @@ describe("SortableRow drag handle", () => {
         </SortableContext>
       </DndContext>,
     );
-    const cls = screen.getByRole("button", { name: "Reorder A" }).className.split(/\s+/);
-    expect(cls).toContain("[@media(hover:hover)]:opacity-0");
-    expect(cls).toContain("group-hover:opacity-100");
-    expect(cls).toContain("group-focus-within:opacity-100");
-    expect(cls).toContain("focus-visible:opacity-100");
-    expect(cls).not.toContain("md:opacity-0");
+    expect(screen.queryByRole("button", {name:"Reorder A"})).toBeNull();
+    expect(screen.getByRole("button", {name:"Move A up"})).toBeDisabled();
+    expect(screen.getByRole("button", {name:"Move A down"})).toBeDisabled();
   });
 });
+
