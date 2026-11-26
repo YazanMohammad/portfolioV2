@@ -1,5 +1,12 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, date, index, integer, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, check, date, index, integer, jsonb, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
+
+export const siteSettings = pgTable("site_settings", {
+  id: integer("id").primaryKey().default(1),
+  copy: jsonb("copy").notNull().default({}),
+  theme: jsonb("theme").notNull().default({}),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+}, (table) => [check("site_settings_singleton", sql`${table.id} = 1`)]);
 
 export const profile = pgTable("profile", {
   id: integer("id").primaryKey().default(1),
