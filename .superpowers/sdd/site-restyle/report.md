@@ -143,3 +143,136 @@ All screenshots were opened with the image tool and visually inspected. Browser 
 - Captured and personally opened all six round8 and all six round9 images. Round8 showed decorative section solids sitting in grid column 4 over the text and the sphere painting over the last name; moved solids explicitly into the margin grid track and placed name type above the sphere. Also moved compact skills below the marquee. Final inspected captures: `round9-hero-1440.png`, `round9-home-1440.png`, `round9-home-390.png`, `round9-project-hover-1440.png`, `round9-contact-1440.png`, `round9-project-1440.png`, under `C:/Users/Yzn/AppData/Local/hermes/cache/scratch/site-restyle-shots/`. Inspected readable phone hero/work/skills/experience crops and a full-resolution desktop skills crop as well.
 - Home captures show the real snapshot fallback. Project detail retains the truthful API-unavailable state because only Vite ran; no API response/body was fabricated. No real form submission, DB or .env access/change, push, deployment, new npm package or admin source change. The brief overrides generic template/deal rules. Only requested removal not made is the admin-only Instrument Sans asset, retained to honour the stronger unchanged-admin boundary.
 - Started only `pnpm dev:web --port 5199 --strictPort`; stopped tree PID **43580** with `MSYS_NO_PATHCONV=1 taskkill /PID 43580 /T /F`. The immediate socket probe returned **ECONNREFUSED**, confirming port 5199 is free.
+
+
+## Editable site text and look — settings delivery (November 26, 2026)
+
+### Outcome and scope
+
+- Added singleton settings storage, authenticated settings GET/PUT, merged public content,
+  Site text and Look admin routes, and public copy/theme consumption. No push or deployment.
+- Followed the mid-task user change: **background stays #0c0c0c** and Look has **one Tone slider**,
+  not seven colour pickers. Theme storage contains only hue, toggles, hero shape and highlight word.
+  The initial API/admin commits preceded that change; `41edd08` incorporates the superseding design.
+- Code commits: `b922a10` (DB), `1ac51d8` (API), `61c7267` (admin), `41edd08` (site and tone revision).
+  The separate `docs: contract settings` commit contains this report and contract section 11.
+
+### Text inventory — 84 copy leaves
+
+Inspected `src/components/site`, `src/pages/site`, `index.html`, `vite-plugins/site-head.ts`,
+and the date formatter. Centralised visible section/number labels, menu states, project contents
+aria label, honeypot label, date words/month names, metadata defaults and all contact validation/status
+copy. Existing profile/projects/experience/education/skills remain in their original admin editors.
+The footer colophon uses the already editable profile name/headline; social labels use copy overrides.
+Every string leaf below has a Site text field, default placeholder and field/group reset.
+
+- **loading (1)**: `loading`.
+- **skipLink (1)**: `skipLink`.
+- **menuLabel (1)**: `menuLabel`.
+- **menuOpen (1)**: `menuOpen`.
+- **menuClose (1)**: `menuClose`.
+- **meta (2)**: `meta.title`, `meta.description`.
+- **dates (14)**: `dates.since`, `dates.until`, `dates.jan`, `dates.feb`, `dates.mar`, `dates.apr`, `dates.may`, `dates.jun`, `dates.jul`, `dates.aug`, `dates.sep`, `dates.oct`, `dates.nov`, `dates.dec`.
+- **mainNavLabel (1)**: `mainNavLabel`.
+- **nav (5)**: `nav.work`, `nav.experience`, `nav.skills`, `nav.about`, `nav.contact`.
+- **hero (5)**: `hero.contentsLabel`, `hero.primary`, `hero.secondary`, `hero.emailLabel`, `hero.stageTitle`.
+- **work (6)**: `work.sectionLabel`, `work.heading`, `work.moreHeading`, `work.viewProject`, `work.viewCode`, `work.viewLive`.
+- **timeline (5)**: `timeline.sectionLabel`, `timeline.heading`, `timeline.experience`, `timeline.education`, `timeline.now`.
+- **skills (2)**: `skills.heading`, `skills.sectionLabel`.
+- **about (2)**: `about.heading`, `about.sectionLabel`.
+- **contact (20)**: `contact.sectionLabel`, `contact.website`, `contact.invalidField`, `contact.errors.name`, `contact.errors.email`, `contact.errors.subject`, `contact.errors.message`, `contact.invalidForm`, `contact.heading`, `contact.lead`, `contact.labels.name`, `contact.labels.email`, `contact.labels.subject`, `contact.labels.message`, `contact.submit`, `contact.sending`, `contact.sent`, `contact.networkError`, `contact.rateLimited`, `contact.emailPrefix`.
+- **project (8)**: `project.back`, `project.stack`, `project.role`, `project.links`, `project.notFound.heading`, `project.notFound.line`, `project.notFound.action`, `project.loadError`.
+- **notFound (3)**: `notFound.heading`, `notFound.line`, `notFound.action`.
+- **footer (6)**: `footer.rights`, `footer.sections`, `footer.elsewhere`, `footer.github`, `footer.linkedin`, `footer.email`.
+
+Legacy copy leaves (for example hero.stageTitle, work.moreHeading, timeline.now and footer.rights)
+are retained in the inventory/editor for backwards compatibility even when this selected public
+composition does not display them. PROFILE_INTRO/PROFILE_ABOUT are existing seed/profile defaults,
+not duplicate new settings fields. Runtime profile data remains editable on Profile.
+
+### Storage, API and safety
+
+- Generated `0001_familiar_titania.sql` with `pnpm db:generate`. Inspected the SQL: **CREATE TABLE
+  site_settings only**, including singleton CHECK; no ALTER, DROP, DELETE or TRUNCATE.
+  Applied once through **pnpm db:migrate:test**. No production migration, standalone seed or DB suite
+  command was run against production; no environment values or database URLs were printed.
+- JSON stores overrides, not required initial content. Missing row, empty overrides, empty copy leaves,
+  future/default keys and unknown or malformed stored leaves fall back through one shared merge helper.
+  Write schemas are strict and generated from copy defaults. Long leaves allow 1000, other leaves 300.
+- GET returns overrides + defaults + updatedAt. PUT replaces provided branches, preserves omitted
+  branches, upserts singleton 1, touches lastSavedAt transactionally and purges public content after
+  persistence. Uses adminHandler session/origin checks and a literal config.path. Completeness tests
+  include both new methods (30 admin method/path entries total).
+- Plain seed guard counts site_settings and force clears it; the gated DB regression verifies both.
+- Shared pure palette derivation uses bounded integer hue 0..359, default **73**. Python measured
+  the original #d4ff3a hue as **73.0964 degrees**, hence the nearest integer rather than an arbitrary 75.
+  All 360 hues produce lowercase six-digit hex, fixed background, tinted neutrals and vivid adjusted
+  accents. Every hue passes text/bg, muted/bg, text/surface, onAccent/accent and accent/bg at 4.5:1.
+  The site/admin build style values only from derived palette output; arbitrary CSS never comes from JSON.
+
+### Public and admin behaviour
+
+- Context hooks cover all public components; project/404 page copy and metadata above the provider
+  use the same merged settings. Snapshot includes settings defaults; the client merges again for old
+  snapshots/responses. HTML shell/head transform reads copy defaults, avoiding duplicate initial headings.
+- Toggles omit grid, hero sphere, section canvases, marquee, cursor plate or name animation. Static
+  skills remain when marquee is disabled; disabling cursor preview restores the normal project plate.
+  Canvas reads derived accent/onAccent; hero supports sphere/ring/half-disc. Highlight uses plain
+  case-insensitive index matching for only the first occurrence and respects empty/unmatched values.
+- Site text is grouped with per-key/per-group reset, long textareas and default placeholders. Look
+  has one range input, Reset tone, toggles, hero shape, highlight word, Reset look and a derived preview
+  strip (accent, muted text, grid sample, dither swatch). Both use existing SaveBar, unsaved navigation
+  guard, Saved toast and dotted field errors; save refreshes public content and summary caches.
+- Contact form retains required/email/autocomplete/max-length semantics but validates locally with
+  noValidate so browser-generated English does not bypass editable copy. Server field paths map to
+  editable field messages; transport/rate-limit/unknown validation statuses use editable copy as well.
+
+### Verification and regression evidence
+
+- RED observed missing settings modules, then schema/API GREEN. Public settings tests first failed
+  all three actual rendering assertions (heading/variable, toggles and empty highlight). Contact's new
+  local-validation/status/noValidate regressions failed before implementation. Admin save and tone
+  UI tests pass; tone tests replace the obsolete colour-picker/failing-contrast tests per user change.
+- Latest **pnpm test**: **1164 passed, 219 skipped, zero failures**, 86 passed files / 13 skipped.
+  JSON evidence: scratch `site-restyle-settings-unit.json`. Skips comprise **218 real-DB cases**
+  plus the existing opt-in sentinel. Programmatic filename/assertion counts verify that split.
+- **pnpm test:db** ran **once at the end**, after live smoke cleanup: **736 passed, 1 skipped,
+  zero failures**, 30 API files, 172.62 seconds. This includes **218 DB cases + 518 API unit cases**;
+  it is not 736 distinct database integration cases. All DB suites used the TEST branch guard.
+- **pnpm typecheck**, **pnpm build** and **git diff --check** pass. Entry
+  `dist/assets/index-CepfQy5u.js`: **495.33 kB**, gzip **150.85 kB**. CSS **96.42 kB**, gzip **16.90 kB**.
+  No new dependency, lockfile, minimumReleaseAge, CSP, root admin theme or environment-file changes.
+- Updated schema/client table inventory and DB-suite inventory expectations. The first all-tests run
+  found cold lazy admin imports exceeding existing one/five-second waits; focused reproduction passed,
+  then bounded 15-second waits / 20-second test budgets retained all real UI assertions. Subsequent
+  complete test runs pass; this is test harness headroom, not a production behaviour workaround.
+
+### Live verification (real TEST backend, no API fixtures)
+
+- Fetched/check-out detached `41edd08` in scratch `pv2-verify`; retained its local port/browser edits,
+  created no clone commits, and verified its active DB bindings equal the corresponding TEST bindings
+  without printing values. Netlify on 8890, Vite on 5174, unchanged production CSP.
+- Fresh temporary password login **204**. Settings PUT **200**, fresh admin GET **200**, public
+  `/api/content` **200** reflected **Settings live verification** and **hue 240**. Chrome rendered that
+  heading and root accent **#6565ff**, matching shared palette derivation. Authenticated Site text showed
+  the saved heading; Look showed tone 240 and zero colour inputs.
+- Screenshot captured and personally inspected (full page plus readable contact crop):
+  `C:/Users/Yzn/AppData/Local/hermes/cache/scratch/site-restyle-shots/settings-live-1440.png`.
+  The blue canvas/highlight/rules and black-on-blue contact block are consistent; no obvious broken
+  layout or illegible form label was seen. Machine evidence: adjacent `settings-live-result.json`.
+- Restored exact original copy/theme overrides through PUT and verified a fresh GET equality before
+  logout. Browser closed. Stopped clone-owned process tree **23196**; both ports returned **10061**
+  (connection refused). Deleted temporary plaintext password and verified absence. Subsequent DB suite
+  reset TEST only as its normal isolated fixture lifecycle. Production was untouched.
+
+### Remaining constants / boundaries
+
+- No uncentralised public English heading, button label, aria label, app validation/status message or
+  metadata title/description remains in the inventoried paths. Internal Error messages are not rendered.
+- Intentionally fixed: background per the updated brief, font/layout/spacing choices outside the
+  requested tone/effects controls, technical metadata such as robots/schema.org attributes, route IDs,
+  language code and decorative punctuation (arrows, slashes, automatic project numbering). Project
+  URLs/host labels and all actual portfolio facts use the existing content editors, not copy settings.
+- Initial static HTML uses bundled snapshot settings; live overrides appear when `/api/content`
+  loads. Deployment still requires the reviewed migration in the deployment process; this task was
+  authorised to apply it only to TEST. No push, production migration or deployment was performed.
