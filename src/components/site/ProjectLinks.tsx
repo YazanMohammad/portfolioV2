@@ -1,8 +1,9 @@
 import type { ProjectCard } from "@shared/index";
-import { siteCopy } from "@/content/copy";
+import { useSiteCopy } from "@/lib/site/settings";
 import { hostLabel } from "@/lib/site/format";
 
 export function ProjectLinks({ project }: { project: ProjectCard }) {
+  const siteCopy = useSiteCopy();
   if (!project.liveUrl && !project.githubUrl) return null;
   return (
     <p className="project-links">

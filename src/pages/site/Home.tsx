@@ -1,3 +1,4 @@
+import { mergeSettings } from "@shared/settings";
 import { AboutSection } from "@/components/site/AboutSection";
 import { ContactSection } from "@/components/site/ContactSection";
 import { Hero } from "@/components/site/Hero";
@@ -12,11 +13,12 @@ import { useSiteContent } from "@/lib/site/use-content";
 export default function Home() {
   const { content } = useSiteContent();
   const { profile, projects, experience, education, skills } = content;
+  const copy = mergeSettings(content.settings).copy;
   const has = sectionsPresent(content);
   return (
     <SiteLayout content={content} contactForm={<ContactSection profile={profile} />}>
-      <title>{`${profile.name}: ${profile.headline}`}</title>
-      <meta name="description" content={profile.intro} />
+      <title>{copy.meta.title}</title>
+      <meta name="description" content={copy.meta.description} />
       <Hero profile={profile} projects={projects} />
       {has.work && <WorkSection projects={projects} />}
       {has.skills && <SkillsSection skills={skills} />}

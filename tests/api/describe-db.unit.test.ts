@@ -37,7 +37,7 @@ describe("database test opt-in", () => {
     const dir = fileURLToPath(new URL("./", import.meta.url));
     const suites = readdirSync(dir).filter(name => name.endsWith(".test.ts") && !name.endsWith(".unit.test.ts")).sort();
     expect(suites).toEqual(["admin-collection", "admin-files", "admin-messages", "admin-profile", "admin-routes",
-      "admin-summary", "auth", "messages", "public", "rate-limit", "seed", "sessions"].map(name => `${name}.test.ts`));
+      "admin-settings", "admin-summary", "auth", "messages", "public", "rate-limit", "seed", "sessions"].map(name => `${name}.test.ts`));
     for (const name of suites) {
       const source = readFileSync(dir + name, "utf8");
       expect(source, name).toMatch(/^describeDb\(/m);

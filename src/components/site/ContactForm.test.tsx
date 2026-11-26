@@ -27,6 +27,12 @@ describe("ContactForm", () => {
     for (const label of Object.values(siteCopy.contact.labels)) expect(screen.getByLabelText(label)).toHaveValue("");
     expect(screen.getByRole("button")).toBeEnabled();
   });
+  it("validates locally with editable copy instead of browser-generated messages", async () => {
+    render(<ContactForm />); fireEvent.submit(form());
+    expect(send).not.toHaveBeenCalled();
+    expect(screen.getByRole("status")).toHaveTextContent(siteCopy.contact.invalidForm);
+    expect(screen.getByLabelText("Name")).toHaveAttribute("aria-invalid", "true");
+  });
   it("omits an empty subject key", async () => {
     send.mockResolvedValue({ ok: true }); render(<ContactForm />); fill(""); fireEvent.submit(form());
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(siteCopy.contact.sent));
@@ -68,7 +74,7 @@ describe("ContactForm", () => {
   it("announces errors for unknown server field keys", async () => {
     send.mockRejectedValue(makeApiError({ status: 400, fields: { website: "Cannot send this message" } }));
     render(<ContactForm />); fill(); fireEvent.submit(form());
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Cannot send this message"));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(siteCopy.contact.invalidForm));
   });
   it("does not announce success for a response without ok true", async () => {
     send.mockResolvedValue({ ok: false }); render(<ContactForm />); fill(); fireEvent.submit(form());
@@ -86,7 +92,7 @@ describe("ContactForm", () => {
     expect(screen.getByLabelText("Email")).toHaveAttribute("type", "email");
     expect(screen.getByLabelText("Email")).toHaveAttribute("autocomplete", "email");
     expect(screen.getByLabelText("Name")).toHaveAttribute("autocomplete", "name");
-    expect(form().noValidate).toBe(false);
+    expect(form().noValidate).toBe(true);
   });
   it("hides the honeypot and its label from keyboard and assistive technology", () => {
     const { container } = render(<ContactForm />); const trap = container.querySelector<HTMLInputElement>('input[name="website"]')!;

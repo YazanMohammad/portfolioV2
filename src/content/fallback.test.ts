@@ -3,7 +3,8 @@ import type { PublicContent } from "@shared/index";
 import fallbackJson from "./fallback.json";
 import { PROFILE_ABOUT, PROFILE_INTRO } from "./copy";
 
-const fallback = fallbackJson satisfies PublicContent;
+import { mergeSettings } from "@shared/settings";
+const fallback = { ...fallbackJson, settings: mergeSettings(fallbackJson.settings) } satisfies PublicContent;
 
 describe("fallback snapshot", () => {
   it("has no CV", () => {

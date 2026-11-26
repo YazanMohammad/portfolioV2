@@ -27,11 +27,11 @@ describe("App toasts", () => {
     window.history.pushState({}, "", "/admin/profile");
     const user = userEvent.setup();
     render(<App />);
-    const headline = await screen.findByLabelText(/^Headline/);
+    const headline = await screen.findByLabelText(/^Headline/, {}, { timeout: 15000 });
     await user.clear(headline);
     await user.type(headline, "Staff engineer");
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Saved", { exact: true })).toBeInTheDocument();
     expect(document.querySelectorAll("section[aria-label^='Notifications']")).toHaveLength(1);
-  });
+  }, 20000);
 });

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { MessageInput } from "@shared/index";
-import { siteCopy } from "@/content/copy";
+import { useSiteCopy } from "@/lib/site/settings";
 import { apiSend, ApiRequestError } from "@/lib/api";
 
 const fields = ["name", "email", "subject", "message"] as const;
@@ -13,6 +13,7 @@ const limits = {
 };
 
 export function ContactForm() {
+  const siteCopy = useSiteCopy();
   const id = useId();
   const locked = useRef(false);
   const mounted = useRef(false);
@@ -31,6 +32,15 @@ export function ContactForm() {
       name: String(data.get("name") ?? ""), email: String(data.get("email") ?? ""),
       ...(subject ? { subject } : {}), message: String(data.get("message") ?? ""), website: "",
     };
+    const validation = MessageInput.safeParse(body);
+    if (!validation.success) {
+      const invalid: Partial<Record<Field,string>> = {};
+      for (const issue of validation.error.issues) { const field = issue.path[0] as Field; if (fields.includes(field)) invalid[field] = siteCopy.contact.errors[field]; }
+      setErrors(invalid); setStatus(siteCopy.contact.invalidForm); setState("failed"); locked.current = false;
+      const first = fields.find(field => invalid[field]);
+      if (first) (form.elements.namedItem(first) as HTMLElement | null)?.focus();
+      return;
+    }
     setErrors({}); setStatus(siteCopy.contact.sending); setState("sending");
     try {
       const response = await apiSend<{ ok: true }>("POST", "/api/messages", body);
@@ -44,20 +54,20 @@ export function ContactForm() {
         setStatus(siteCopy.contact.rateLimited);
       } else if (error instanceof ApiRequestError && error.fields && Object.keys(error.fields).length) {
         const known: Partial<Record<Field, string>> = {};
-        const unknown: string[] = [];
-        for (const [key, message] of Object.entries(error.fields)) {
-          if (fields.includes(key as Field)) known[key as Field] = message;
-          else unknown.push(message);
+
+        for (const [key] of Object.entries(error.fields)) {
+          if (fields.includes(key as Field)) known[key as Field] = siteCopy.contact.errors[key as Field];
+
         }
         setErrors(known);
-        setStatus(unknown.length ? unknown.join(" ") : error.message);
+        setStatus(siteCopy.contact.invalidForm);
         const first = fields.find(field => known[field]);
         if (first) (form.elements.namedItem(first) as HTMLElement | null)?.focus();
       } else setStatus(siteCopy.contact.networkError);
     } finally { locked.current = false; }
   }
   return (
-    <form onSubmit={submit} action="/api/messages" method="post" aria-busy={state === "sending"}>
+    <form noValidate onSubmit={submit} action="/api/messages" method="post" aria-busy={state === "sending"}>
         <div className="form">
           {fields.map(field => {
             const props = {
@@ -72,7 +82,7 @@ export function ContactForm() {
             </div>;
           })}
           <div hidden aria-hidden="true">
-            <label htmlFor={`${id}-website`} hidden>Website</label>
+            <label htmlFor={`${id}-website`} hidden>{siteCopy.contact.website}</label>
             <input id={`${id}-website`} name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
           </div>
           <div className="btn-row"><button className="btn btn--primary" type="submit" disabled={state === "sending"}>{state === "sending" ? siteCopy.contact.sending : siteCopy.contact.submit}</button></div>

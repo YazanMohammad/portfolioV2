@@ -2,7 +2,7 @@ import { Link, useRoute } from "wouter";
 import { ContactSection } from "@/components/site/ContactSection";
 import { Markdown } from "@/components/site/Markdown";
 import { SiteLayout, blankLayoutContent } from "@/components/site/SiteLayout";
-import { siteCopy } from "@/content/copy";
+import { mergeSettings } from "@shared/settings";
 import { fileUrl } from "@/lib/api";
 import { safeHref } from "@/lib/site/safe-href";
 import { useProject, useSiteContent } from "@/lib/site/use-content";
@@ -13,6 +13,7 @@ import "@/styles/project.css";
 export default function Project() {
   const [, params] = useRoute("/projects/:slug");
   const { content } = useSiteContent();
+  const siteCopy = mergeSettings(content.settings).copy;
   const { data: project, isPending, isError, error } = useProject(params?.slug ?? "");
   if (error?.status === 404) return <NotFound project />;
   const snapshot = content.projects.find((card) => card.slug === params?.slug);

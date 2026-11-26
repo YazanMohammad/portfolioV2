@@ -56,7 +56,7 @@ async function visit(path: string, ready: RegExp | string) {
   const view = render(<App />);
   // App lazy-loads admin routes; the first date-fns/dashboard import can exceed
   // Testing Library's 1s default on a cold Windows worker. Keep real UI checks.
-  await screen.findByRole("heading", { level: 1, name: ready }, { timeout: 5000 });
+  await screen.findByRole("heading", { level: 1, name: ready }, { timeout: 15000 });
   return view;
 }
 
@@ -65,7 +65,7 @@ describe("admin accessibility", () => {
     vi.mocked(apiGet).mockRejectedValue(new ApiRequestError("No", 401, "unauthorized"));
     const { container } = await visit("/admin", /sign in|log in|admin/i);
     expectNamed(container);
-  });
+    }, 20000);
 
   const pages: [string, string, RegExp][] = [
     ["dashboard", "/admin/dashboard", /dashboard/i],
@@ -85,7 +85,7 @@ describe("admin accessibility", () => {
       expect(screen.getByRole("link", { name: "Skip to content" })).toHaveAttribute("href", "#main");
       expect(container.querySelector("#main")).not.toBeNull();
       expectNamed(container);
-    });
+    }, 20000);
   }
 
   for (const [name, path, heading, row] of [

@@ -1,5 +1,5 @@
 import type { PublicContent } from "@shared/index";
-import { siteCopy } from "@/content/copy";
+import { useSiteCopy } from "@/lib/site/settings";
 import { safeHref } from "@/lib/site/safe-href";
 import { ContactForm } from "./ContactForm";
 
@@ -8,6 +8,7 @@ import { ContactForm } from "./ContactForm";
  * Footer owns the contact heading, lead and the only #contact anchor.
  */
 export function ContactSection({ profile }: { profile: PublicContent["profile"] }) {
+  const siteCopy = useSiteCopy();
   const mailHref = safeHref(`mailto:${profile.email}`, { allowMailto: true });
   return (
     <div className="stack-6">

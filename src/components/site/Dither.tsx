@@ -1,11 +1,15 @@
 import { useEffect, useRef } from "react";
+import { useSiteTheme } from "@/lib/site/settings";
 import { useMedia } from "./Poster";
 
 /** Dot-halftone solids. Geometry is cached; only the light moves per frame. */
 export function Dither({ shape = 0, animate = false, className = "" }: { shape?: number; animate?: boolean; className?: string }) {
+  const theme = useSiteTheme();
+  const hidden = className.includes("section-art") && !theme.sectionShapes;
   const ref = useRef<HTMLCanvasElement>(null);
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
   useEffect(() => {
+    if (hidden) return;
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
@@ -16,7 +20,8 @@ export function Dither({ shape = 0, animate = false, className = "" }: { shape?:
     for (let y = 6; y < size; y += 4) for (let x = 6; x < size; x += 4) {
       const nx = (x - 140) / 124, ny = (y - 140) / 124, r = nx * nx + ny * ny;
       let z: number;
-      if (shape % 3 === 1) {
+      if (shape === 3) { if (r > 1 || nx < 0) continue; z = Math.sqrt(1 - r); }
+      else if (shape % 3 === 1) {
         const slab = ((ny + nx * .28 + 1.2) % .58 + .58) % .58;
         if (Math.abs(nx) > .86 || Math.abs(ny + nx * .28) > .88 || slab > .30) continue;
         z = .25 + slab * 2;
@@ -35,7 +40,7 @@ export function Dither({ shape = 0, animate = false, className = "" }: { shape?:
       pointer.y = Math.max(-1, Math.min(1, (event.clientY - rect.top) / rect.height * 2 - 1));
     };
     const draw = (time = 0) => {
-      ctx.clearRect(0, 0, size, size); ctx.fillStyle = "#d4ff3a";
+      ctx.clearRect(0, 0, size, size); ctx.fillStyle = className.includes("footer-art") ? theme.onAccent : theme.accent;
       const drift = animate && !reduced ? Math.sin(time / 5000) * .16 : 0;
       const lx = pointer.x + drift, ly = pointer.y;
       for (const dot of dots) {
@@ -64,6 +69,7 @@ export function Dither({ shape = 0, animate = false, className = "" }: { shape?:
       }
     }
     return () => { disposed = true; cancelAnimationFrame(frame); observer?.disconnect(); canvas.removeEventListener("pointermove", move); };
-  }, [shape, animate, reduced]);
+  }, [shape, animate, reduced, theme.accent, theme.onAccent, className, hidden]);
+  if (hidden) return null;
   return <canvas ref={ref} width="280" height="280" className={`dither ${className}`} aria-hidden="true" />;
 }

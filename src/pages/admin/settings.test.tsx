@@ -20,11 +20,15 @@ it("Site text saves a field and shows Saved", async()=>{
  await waitFor(()=>expect(apiSend).toHaveBeenCalledWith("PUT","/api/admin/settings",expect.objectContaining({copy:expect.objectContaining({work:expect.objectContaining({heading:"My work"})})})));
  expect(await screen.findByText("Saved")).toBeInTheDocument();
 });
-it("Look blocks saving failing contrast and shows live pair failures",async()=>{
+it("Look uses one tone slider, derived preview and valid contrast pairs",async()=>{
  renderWithProviders(<AdminLayout><Look/></AdminLayout>);
- const text = await screen.findByLabelText("text hex");
- fireEvent.change(text,{target:{value:"#0c0c0c"}});
- expect(screen.getByRole("button",{name:"Save"})).toBeDisabled();
- expect(screen.getByText(/text\/bg:.*Fail/)).toBeInTheDocument();
- fireEvent.click(screen.getByRole("button",{name:"Save"}));expect(apiSend).not.toHaveBeenCalled();
+ const tone = await screen.findByRole("slider",{name:"Tone"});
+ fireEvent.change(tone,{target:{value:"240"}});
+ expect(screen.getByRole("button",{name:"Save"})).toBeEnabled();
+ expect(screen.getByText(/text\/bg:.*Pass/)).toBeInTheDocument();
+ expect(screen.queryByLabelText("text hex")).toBeNull();
+ expect(screen.getByRole("img",{name:"Dither swatch"})).toBeInTheDocument();
+ vi.mocked(apiSend).mockResolvedValue({...settings,theme:{hue:240}});
+ fireEvent.click(screen.getByRole("button",{name:"Save"}));
+ await waitFor(()=>expect(apiSend).toHaveBeenCalledWith("PUT","/api/admin/settings",expect.objectContaining({theme:expect.objectContaining({hue:240})})));
 });

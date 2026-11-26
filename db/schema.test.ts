@@ -13,7 +13,7 @@ describe("portfolio schema", () => {
   });
 
   it("enforces singleton profile and site state rows", () => {
-    for (const table of [schema.profile, schema.siteState]) {
+    for (const table of [schema.profile, schema.siteState, schema.siteSettings]) {
       const config = getTableConfig(table);
       expect(config.checks).toHaveLength(1);
       const id = config.columns.find((column) => column.name === "id");
@@ -33,10 +33,10 @@ describe("portfolio schema", () => {
     }
   });
 
-  it("exports only the nine supported tables", () => {
+  it("exports only the ten supported tables", () => {
     expect(Object.keys(schema).sort()).toEqual([
       "adminSessions", "education", "experience", "loginAttempts", "messages",
-      "profile", "projects", "siteState", "skills",
+      "profile", "projects", "siteSettings", "siteState", "skills",
     ]);
     for (const name of ["testimonials", "blogPosts", "settings", "users"]) {
       expect(schema).not.toHaveProperty(name);

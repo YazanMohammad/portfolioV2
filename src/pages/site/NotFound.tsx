@@ -1,11 +1,12 @@
 import { Link } from "wouter";
 import { ContactSection } from "@/components/site/ContactSection";
 import { SiteLayout, blankLayoutContent } from "@/components/site/SiteLayout";
-import { siteCopy } from "@/content/copy";
+import { mergeSettings } from "@shared/settings";
 import { useSiteContent } from "@/lib/site/use-content";
 
 export default function NotFound({ project = false }: { project?: boolean } = {}) {
   const { content } = useSiteContent();
+  const siteCopy = mergeSettings(content.settings).copy;
   const copy = project ? siteCopy.project.notFound : siteCopy.notFound;
   const layoutContent = blankLayoutContent(content);
   return (

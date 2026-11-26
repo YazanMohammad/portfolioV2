@@ -21,7 +21,7 @@ describe("Neon HTTP client", () => {
     expect(getDb()).toBe(getDb());
     expect(Object.keys(db.query).sort()).toEqual([
       "adminSessions", "education", "experience", "loginAttempts", "messages",
-      "profile", "projects", "siteState", "skills",
+      "profile", "projects", "siteSettings", "siteState", "skills",
     ]);
     expect(db.select().from(projects).toSQL().sql).toContain('from "projects"');
     const { select } = db;

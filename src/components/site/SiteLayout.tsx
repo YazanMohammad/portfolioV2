@@ -1,14 +1,15 @@
 
 import type { ReactNode } from "react";
 import type { PublicContent } from "@shared/index";
-import { siteCopy } from "@/content/copy";
+import { mergeSettings } from "@shared/settings";
+import { SiteSettingsContext, themeStyle } from "@/lib/site/settings";
 import { sectionsPresent } from "@/lib/site/sections";
 import { Footer } from "./Footer";
 import { Nav, type NavSection } from "./Nav";
 
 /** Only the sections that will exist on the page, in page order. Contact is always there (the close). */
 export function navSections(content: PublicContent): NavSection[] {
-  const n = siteCopy.nav;
+  const n = mergeSettings(content.settings).copy.nav;
   const has = sectionsPresent(content);
   const list: (NavSection | false)[] = [
     has.work && { id: "work", label: n.work },
@@ -36,11 +37,12 @@ export function SiteLayout({
   contactForm?: ReactNode;
 }) {
   const sections = navSections(content);
+  const settings = mergeSettings(content.settings);
   return (
-    <div className="site-shell"><div className="drawing-grid" aria-hidden="true" />
+    <SiteSettingsContext.Provider value={settings}><div className="site-shell" style={themeStyle(settings.theme)} data-name-reveal={settings.theme.nameReveal} data-cursor-preview={settings.theme.cursorPreview}>{settings.theme.grid && <div className="drawing-grid" aria-hidden="true" />}
       <Nav sections={sections} name={content.profile.name} projects={content.projects} />
       <main id="top" tabIndex={-1}>{children}</main>
       <Footer profile={content.profile} contactForm={contactForm} />
-    </div>
+    </div></SiteSettingsContext.Provider>
   );
 }

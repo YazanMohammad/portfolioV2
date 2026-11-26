@@ -1,6 +1,7 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import type { PublicContent, PublicProject } from "@shared/index";
 import { apiGet, ApiRequestError } from "@/lib/api";
+import { mergeSettings } from "@shared/settings";
 import fallbackJson from "@/content/fallback.json";
 
 const fallback = fallbackJson as unknown as PublicContent;
@@ -19,7 +20,8 @@ export function useSiteContent(): { content: PublicContent; source: "api" | "fal
     staleTime: 60_000,
     retry: retryOnce,
   });
-  return { content: data ?? fallback, source: data ? "api" : "fallback", isPending };
+  const content = data ?? fallback;
+  return { content: { ...content, settings: mergeSettings(content.settings) }, source: data ? "api" : "fallback", isPending };
 }
 
 export function useProject(slug: string): UseQueryResult<PublicProject, ApiRequestError> {

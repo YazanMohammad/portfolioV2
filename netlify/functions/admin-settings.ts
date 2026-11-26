@@ -18,7 +18,7 @@ export default adminHandler(async req => {
   const old = await db.query.siteSettings.findFirst({where: eq(siteSettings.id, 1)});
   const response = (copy: unknown, theme: unknown, updatedAt: Date | null) => json({copy, theme, updatedAt: updatedAt?.toISOString() ?? null, defaults: {copy: siteCopy, theme: themeDefaults}});
   if (!input) return response(old?.copy ?? {}, old?.theme ?? {}, old?.updatedAt ?? null);
-  // Provided branches replace overrides; omitted branches are preserved. Validate the resulting palette together.
+  // Provided branches replace overrides; omitted branches are preserved. Validate the resulting settings together.
   const result = SettingsInput.safeParse({copy: input.copy ?? old?.copy ?? {}, theme: input.theme ?? old?.theme ?? {}});
   if (!result.success) throw fail("validation", "Check the fields.", {fields: zodFields(result.error)});
   const saved = {copy: result.data.copy ?? {}, theme: result.data.theme ?? {}, updatedAt: new Date()};

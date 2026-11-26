@@ -4,6 +4,7 @@ import { Switch, Route } from "wouter";
 const RequireAdmin = lazy(() => import("@/components/admin/RequireAdmin").then(module => ({ default: module.RequireAdmin })));
 const AdminLayout = lazy(() => import("@/components/admin/AdminLayout").then(module => ({ default: module.AdminLayout })));
 import { makeQueryClient } from "@/lib/admin/queries";
+import { siteCopy } from "@/content/copy";
 import Home from "@/pages/site/Home";
 import NotFound from "@/pages/site/NotFound";
 import Project from "@/pages/site/Project";
@@ -35,7 +36,7 @@ function AdminRoute({ page: Page }: { page: ComponentType }): ReactNode {
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Suspense fallback={<p role="status">Loading…</p>}>
+      <Suspense fallback={<p role="status">{siteCopy.loading}</p>}>
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/projects/:slug" component={Project} />

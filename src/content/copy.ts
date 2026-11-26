@@ -11,6 +11,7 @@ export const PROFILE_ABOUT = [
 ].join("\n\n");
 
 export const siteCopy = {
+  loading: "Loading…",
   skipLink: "Skip to content",
   menuLabel: "Menu",
   menuOpen: "Index +",
@@ -53,6 +54,7 @@ export const siteCopy = {
     sectionLabel: "[05] Contact",
     website: "Website",
     invalidField: "Check this field.",
+    errors: { name: "Write your name", email: "Write an email address with an @", subject: "Use a shorter subject", message: "Write a message" },
     invalidForm: "Check the fields and try again.",
     heading: "Write to me",
     lead: "I'm open to full-time roles and freelance projects.",
