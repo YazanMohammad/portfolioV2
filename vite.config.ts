@@ -28,5 +28,6 @@ export default defineConfig({
   },
   server: {
     host: "0.0.0.0",
+    watch: { ignored: ["**/.taste-skill/**", "**/shots/**"] },
   },
 });

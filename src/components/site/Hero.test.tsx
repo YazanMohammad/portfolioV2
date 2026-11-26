@@ -69,6 +69,15 @@ describe("Hero", () => {
     }
   });
 
+  it("names the stage once as a picture and keeps its inner window out of the tree", () => {
+    const { container } = view();
+    const stage = container.querySelector(".hero__art")!;
+    expect(stage).toHaveAttribute("role", "img");
+    expect(stage).toHaveAttribute("aria-label", `${siteCopy.hero.stageTitle}: ${content.projects.map((p) => p.title).join(", ")}`);
+    expect(stage.querySelector(".hero-win")).toHaveAttribute("aria-hidden", "true");
+    expect(stage.querySelector(".hero-win")).not.toHaveAttribute("role");
+  });
+
   it("renders no stage when there are no projects", () => {
     const { container } = view({}, []);
     expect(container.querySelector(".hero__art")).toBeNull();

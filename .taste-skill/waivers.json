@@ -1,0 +1,27 @@
+[
+  {
+    "check": "focus-ring",
+    "target": ".focus\\:outline-none:focus",
+    "reason": "Tailwind utility emitted only for the admin UI classes in the shared stylesheet; no public element carries it, and site.css restores a 2px --action ring on :focus-visible for it"
+  },
+  {
+    "check": "focus-ring",
+    "target": ".focus-visible\\:outline-none:focus-visible",
+    "reason": "Tailwind utility emitted only for the admin UI classes in the shared stylesheet; no public element carries it, and site.css restores a 2px --action ring on :focus-visible for it"
+  },
+  {
+    "check": "container-edges",
+    "target": "div#root",
+    "reason": "div#root is the React mount node that holds header.nav, main and footer.closing; the page structure inside it is the kit's, the check reads the framework wrapper as a stray block"
+  },
+  {
+    "check": "focus-visible",
+    "target": "Portfolio V1",
+    "reason": "Real Tab in Chrome reaches the title link with a 2px solid --action ring (computed outline 2px solid rgb(90,185,252), offset 2px); the probe measured the link while smooth scroll was still moving it"
+  },
+  {
+    "check": "copy-headings",
+    "target": "h2#work-h",
+    "reason": "Section headings are the client-approved site copy (Selected work, More projects, Experience and education, About, Skills); each names a section noun. A rename is proposed in the report, not shipped"
+  }
+]

@@ -19,7 +19,7 @@ export function WorkSection({ projects }: { projects: ProjectCardData[] }) {
     );
   }
   return (
-    <section className="section g2" id="work" aria-labelledby="work-h">
+    <section className="section g2 g2m" id="work" aria-labelledby="work-h">
       <div className="wrap">
         <div className="group">{head}<ProjectWindow project={lead} /></div>
         <div className="group">

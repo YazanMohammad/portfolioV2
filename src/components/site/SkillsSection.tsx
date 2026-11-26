@@ -19,10 +19,10 @@ export function SkillsSection({ skills }: { skills: Skill[] }) {
     <section className="section" id="skills" aria-labelledby="skills-h">
       <div className="wrap">
         <h2 id="skills-h">{siteCopy.skills.heading}</h2>
-        <div className="skills">
+        <div className="skills fill ui ui-panel">
           {groupByCategory(skills).map(([category, items]) => (
             <div className="skills__group" key={category}>
-              <h3 className="t-label muted">{category}</h3>
+              <h3>{category}</h3>
               <ul className="skills__list">
                 {items.map((s) => (
                   <li className="skills__item" key={s.id}>

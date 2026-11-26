@@ -20,3 +20,37 @@
 .hero__status::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--accent); }
 .nav .menu-card .panel { --p-h: 120px; display: grid; align-content: end; gap: 6px; padding: var(--s-4, 16px); }
 .nav .menu-card .panel i { font: 400 12px/1 var(--font-mono); font-style: normal; color: var(--accent); }
+
+/* Tailwind also names a utility .start-7 (inset-inline-start); on the kit's grid starts it shifted the box right by 28px */
+.grid > [class*="start-"] { inset-inline-start: auto; }
+
+/* Admin utilities share this stylesheet: keep a keyboard ring where they remove the outline */
+.focus\:outline-none:focus-visible, .focus-visible\:outline-none:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+
+/* one h3 size: the lead project, the open cards and the group labels read as the same level */
+.project-window h3, .work-more, .timeline__group > h3, .skills__group > h3 { font: 500 var(--t-card)/1.3 var(--font-text); letter-spacing: -0.01em; }
+.photo-slot--about { --ratio: 80%; }
+
+/* 320px: the name, the Contact button and the menu button share one 272px bar */
+@media (max-width: 359px) {
+  .nav__bar { gap: 8px; }
+  .nav__logo { font-size: 14px; gap: 6px; }
+  .nav__logo .mark { display: none; }
+  .nav__actions .btn { padding-inline: 12px; }
+}
+
+/* the kit .form gap is 16px; the grid gutter is 24px, so the second field lands on the split line */
+.form { column-gap: var(--gutter, 24px); }
+
+/* the hero frame's ground in the page's own colours (the kit default is a warm beige) */
+.hero__art { --ground-bg: color-mix(in oklab, var(--accent) 24%, var(--bg)); }
+.hero__meta { margin-top: var(--s-5); }
+
+/* phone: the window holds the first project whole; a second row would be cut by the frame's foot */
+@media (max-width: 639px) { .hero-win__row:nth-child(n+2) { display: none; } .hero-win__row { border-bottom: 0; } }
+
+/* the stand-in portrait is shorter where the text stacks above it, so the section stays inside its screens */
+@media (max-width: 1023px) { .photo-slot--about { --ratio: 60%; } }
+@media (max-width: 639px) { .photo-slot--about { --ratio: 48%; } }
+@media (max-width: 639px) { .hero-win__row .hero-win__chips { display: none; } .hero-win__row span { display: block; overflow: visible; -webkit-line-clamp: unset; } }
+.hero-win__title { display: inline-flex; align-items: center; gap: 8px; }

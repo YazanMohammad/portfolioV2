@@ -38,11 +38,11 @@ export function Hero({ profile, projects = [] }: { profile: Profile; projects?: 
             </p>
           </div>
           {projects.length > 0 && (
-            <div className="hero__art span-6 start-7">
+            <div className="hero__art span-6 start-7" role="img" aria-label={`${siteCopy.hero.stageTitle}: ${projects.map((p) => p.title).join(", ")}`}>
               <div className="ly-piece ly-piece--main hero-win" aria-hidden="true">
                 <div className="hero-win__bar">
                   <span className="hero-win__dots"><i /><i /><i /></span>
-                  <span>{siteCopy.hero.stageTitle}</span>
+                  <span className="hero-win__title"><svg className="ic ic-svg ic-16" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></svg>{siteCopy.hero.stageTitle}</span>
                 </div>
                 <ul className="hero-win__list">
                   {projects.map((p) => (
