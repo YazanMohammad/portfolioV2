@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, LogOut, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Toaster } from "@/components/ui/sonner";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { disableKit } from "@/lib/admin/kit";
 import { useAdminSummary, useLogout } from "@/lib/admin/queries";
@@ -107,6 +108,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <UnsavedProvider>
       <Shell>{children}</Shell>
+      <Toaster />
     </UnsavedProvider>
   );
 }

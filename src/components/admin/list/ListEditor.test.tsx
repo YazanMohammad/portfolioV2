@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { ApiRequestError } from "@/lib/api";
-import { UnsavedProvider } from "@/lib/admin/unsaved";
+import { AdminLayout } from "../AdminLayout";
 import { renderWithProviders } from "@/test/render";
 import { TextField } from "../form/FormField";
 import { ListEditor } from "./ListEditor";
@@ -73,10 +73,10 @@ function setup(path = "/admin/projects") {
     return list;
   }) as never);
   return renderWithProviders(
-    <UnsavedProvider>
+    <AdminLayout>
       <ListEditor config={config} />
       <CacheProbe />
-    </UnsavedProvider>,
+    </AdminLayout>,
     { path },
   );
 }

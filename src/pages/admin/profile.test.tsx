@@ -4,7 +4,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import userEvent from "@testing-library/user-event";
 import type { Profile, UploadResult } from "@shared/index";
 import { ApiRequestError } from "@/lib/api";
-import { UnsavedProvider, GuardedLink } from "@/lib/admin/unsaved";
+import { GuardedLink } from "@/lib/admin/unsaved";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { renderWithProviders } from "@/test/render";
 import AdminProfile from "./profile";
 
@@ -46,13 +47,13 @@ function RefreshProfile() {
 }
 
 function setup() {
-  vi.mocked(apiGet).mockImplementation((async () => current) as never);
+  vi.mocked(apiGet).mockImplementation((async (url: string) => (url === "/api/admin/summary" ? { unreadCount: 0 } : current)) as never);
   return renderWithProviders(
-    <UnsavedProvider>
-      <GuardedLink to="/admin/projects">Projects</GuardedLink>
+    <AdminLayout>
+      <GuardedLink to="/admin/projects">Leave test link</GuardedLink>
       <RefreshProfile />
       <AdminProfile />
-    </UnsavedProvider>,
+    </AdminLayout>,
     { path: "/admin/profile" },
   );
 }
@@ -182,7 +183,7 @@ describe("AdminProfile", () => {
     await user.type(name, "Later name");
     const saved = profile({ name: "Submitted name", headline: "Canonical headline" });
     await act(async () => { put.resolve(saved); });
-    await waitFor(() => expect(apiGet).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(vi.mocked(apiGet).mock.calls.filter(([url]) => url === "/api/admin/profile")).toHaveLength(2));
     expect(screen.getByRole("button", { name: "Saving…" })).toBeDisabled();
     await user.clear(screen.getByLabelText(/^Intro/));
     await user.type(screen.getByLabelText(/^Intro/), "Later intro");
@@ -194,7 +195,7 @@ describe("AdminProfile", () => {
     expect(screen.getByRole("switch", { name: /Available for work/ })).toBeChecked();
     expect(screen.getByLabelText(/^Headline/)).toHaveValue("Canonical headline");
     expect(apiSend).toHaveBeenCalledWith("PUT", "/api/admin/profile", expect.objectContaining({ name: "Submitted name", intro: "I build things.", available: false }));
-    await user.click(screen.getByRole("link", { name: "Projects" }));
+    await user.click(screen.getByRole("link", { name: "Leave test link" }));
     expect(await screen.findByRole("alertdialog")).toBeInTheDocument();
     expect(view.location()).toBe("/admin/profile");
     await user.click(screen.getByRole("button", { name: "Keep editing" }));
@@ -274,7 +275,7 @@ describe("AdminProfile", () => {
     expect(screen.getByLabelText(/^Name/)).toBe(name);
     expect(name).toHaveValue("Yazan Maayeh draft");
     expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
-    await user.click(screen.getByRole("link", { name: "Projects" }));
+    await user.click(screen.getByRole("link", { name: "Leave test link" }));
     expect(await screen.findByRole("alertdialog")).toBeInTheDocument();
     expect(view.location()).toBe("/admin/profile");
     await user.click(screen.getByRole("button", { name: "Keep editing" }));
@@ -298,7 +299,7 @@ describe("AdminProfile", () => {
     const view = setup();
     const name = await screen.findByLabelText(/^Name/);
     await user.type(name, "!");
-    await user.click(screen.getByRole("link", { name: "Projects" }));
+    await user.click(screen.getByRole("link", { name: "Leave test link" }));
     expect(await screen.findByRole("alertdialog")).toBeInTheDocument();
     expect(view.location()).toBe("/admin/profile");
   });

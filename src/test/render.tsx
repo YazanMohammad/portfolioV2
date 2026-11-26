@@ -2,7 +2,6 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { render, act, type RenderResult } from "@testing-library/react";
 import { useSyncExternalStore, type ReactElement } from "react";
 import { Router } from "wouter";
-import { Toaster } from "@/components/ui/sonner";
 import { makeQueryClient } from "@/lib/admin/queries";
 
 export function renderWithProviders(
@@ -34,7 +33,6 @@ export function renderWithProviders(
     <QueryClientProvider client={queryClient}>
       <Router hook={routerHook} searchHook={searchHook}>
         {ui}
-        <Toaster />
       </Router>
     </QueryClientProvider>,
   );
