@@ -2,6 +2,7 @@ import type { Context } from "@netlify/functions";
 import adminCollection from "../../netlify/functions/admin-collection";
 import adminFiles from "../../netlify/functions/admin-files";
 import adminMessages from "../../netlify/functions/admin-messages";
+import adminSettings from "../../netlify/functions/admin-settings";
 import adminProfile from "../../netlify/functions/admin-profile";
 import adminSummary from "../../netlify/functions/admin-summary";
 import authMe from "../../netlify/functions/auth-me";
@@ -15,6 +16,7 @@ export const HANDLERS = {
   "admin-files.ts": adminFiles,
   "admin-messages.ts": adminMessages,
   "admin-profile.ts": adminProfile,
+  "admin-settings.ts": adminSettings,
   "admin-summary.ts": adminSummary,
   "auth-me.ts": authMe,
 } satisfies Record<string, Handler>;
@@ -27,6 +29,8 @@ export const ADMIN_ROUTES: AdminRoute[] = [
   { method: "GET", path: "/api/admin/summary", file: "admin-summary.ts" },
   { method: "GET", path: "/api/admin/profile", file: "admin-profile.ts" },
   { method: "PUT", path: "/api/admin/profile", file: "admin-profile.ts" },
+  { method: "GET", path: "/api/admin/settings", file: "admin-settings.ts" },
+  { method: "PUT", path: "/api/admin/settings", file: "admin-settings.ts" },
   ...COLLECTIONS.flatMap((name): AdminRoute[] => [
     { method: "GET", path: `/api/admin/${name}`, file: "admin-collection.ts" },
     { method: "POST", path: `/api/admin/${name}`, file: "admin-collection.ts" },

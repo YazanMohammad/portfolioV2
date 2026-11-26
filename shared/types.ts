@@ -24,6 +24,7 @@ export type Message = Omit<MessageInput, "website" | "subject"> & {
 };
 
 export type PublicContent = {
+  settings?: ReturnType<typeof import("./settings").mergeSettings>;
   profile: Omit<Profile, "cvKey" | "photoKey"> & { photoUrl: string | null; cvUrl: "/cv" | null };
   projects: ProjectCard[];
   experience: Omit<Experience, "isVisible">[];

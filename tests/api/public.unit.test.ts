@@ -2,7 +2,7 @@ import type { Context } from "@netlify/functions";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ select: vi.fn(), getStore: vi.fn() }));
-vi.mock("../../db/client", () => ({ db: { select: mocks.select } }));
+vi.mock("../../db/client", () => ({ db: { select: mocks.select, query: {siteSettings:{findFirst: async () => undefined}} } }));
 vi.mock("@netlify/blobs", () => ({ getStore: mocks.getStore }));
 beforeEach(() => vi.resetAllMocks());
 

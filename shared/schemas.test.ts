@@ -46,6 +46,7 @@ describe("shared contract exports", () => {
     expectTypeOf<shared.ProjectCard>().toEqualTypeOf<Omit<ProjectShape, "body" | "isVisible">>();
     expectTypeOf<shared.PublicProject>().toEqualTypeOf<Omit<ProjectShape, "isVisible"> & { imageUrl: string | null }>();
     expectTypeOf<shared.PublicContent>().toEqualTypeOf<{
+      settings?: ReturnType<typeof import("./settings").mergeSettings>;
       profile: Omit<ProfileShape, "cvKey" | "photoKey"> & { photoUrl: string | null; cvUrl: "/cv" | null };
       projects: Omit<ProjectShape, "body" | "isVisible">[]; experience: Omit<ExperienceShape, "isVisible">[];
       education: Omit<EducationShape, "isVisible">[]; skills: Omit<SkillShape, "isVisible">[];

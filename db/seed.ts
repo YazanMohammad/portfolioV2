@@ -3,7 +3,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { count } from "drizzle-orm";
 import { db } from "./client";
 import { loadRootEnv } from "./load-env";
-import { education, experience, profile, projects, siteState, skills } from "./schema";
+import { education, experience, profile, projects, siteState, siteSettings, skills } from "./schema";
 import {
   CV_SOURCE_URL, PREVIEW_FILES, seedEducation, seedExperience, seedProfile, seedProjects, seedSkills,
 } from "./seed-data";
@@ -62,7 +62,7 @@ export async function runSeed(opts: {
 }): Promise<{ skipped: boolean }> {
   if (!opts.force) {
     // Any content row (not only the profile) means the site has data a plain run must not touch.
-    for (const table of [profile, projects, experience, education, skills, siteState]) {
+    for (const table of [profile, projects, experience, education, skills, siteState, siteSettings]) {
       if ((await db.select({ n: count() }).from(table))[0].n > 0) {
         console.log("Seed skipped: content already exists. Run with --force to replace the content.");
         return { skipped: true };
@@ -86,7 +86,7 @@ export async function runSeed(opts: {
   // One batch (one transaction): content rows only. Messages, sessions and login attempts stay.
   await db.batch([
     db.delete(profile), db.delete(projects), db.delete(experience), db.delete(education),
-    db.delete(skills), db.delete(siteState),
+    db.delete(skills), db.delete(siteState), db.delete(siteSettings),
     db.insert(profile).values({ id: 1, ...profileRow }),
     db.insert(projects).values(projectRows),
     db.insert(experience).values(seedExperience.map((row) => experienceToRow(ExperienceInput.parse(row)))),

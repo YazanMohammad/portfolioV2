@@ -13,6 +13,10 @@ export const PROFILE_ABOUT = [
 export const siteCopy = {
   skipLink: "Skip to content",
   menuLabel: "Menu",
+  menuOpen: "Index +",
+  menuClose: "Close −",
+  meta: { title: "Yazan Mohammad: AI Engineer", description: PROFILE_INTRO },
+  dates: { since: "Since", until: "Until", jan: "Jan", feb: "Feb", mar: "Mar", apr: "Apr", may: "May", jun: "Jun", jul: "Jul", aug: "Aug", sep: "Sep", oct: "Oct", nov: "Nov", dec: "Dec" },
   mainNavLabel: "Main",
   nav: {
     work: "Work",
@@ -22,12 +26,14 @@ export const siteCopy = {
     contact: "Contact",
   },
   hero: {
+    contentsLabel: "Project contents",
     primary: "See my work",
     secondary: "Download CV",
     emailLabel: "Email me",
     stageTitle: "Projects",
   },
   work: {
+    sectionLabel: "[01] Work",
     heading: "Selected work",
     moreHeading: "More projects",
     viewProject: "See the project",
@@ -35,14 +41,19 @@ export const siteCopy = {
     viewLive: "See it live",
   },
   timeline: {
+    sectionLabel: "[02] Experience",
     heading: "Experience and education",
     experience: "Experience",
     education: "Education",
     now: "Now",
   },
-  skills: { heading: "Skills" },
-  about: { heading: "About" },
+  skills: { heading: "Skills", sectionLabel: "[03] Skills" },
+  about: { heading: "About", sectionLabel: "[04] About" },
   contact: {
+    sectionLabel: "[05] Contact",
+    website: "Website",
+    invalidField: "Check this field.",
+    invalidForm: "Check the fields and try again.",
     heading: "Write to me",
     lead: "I'm open to full-time roles and freelance projects.",
     labels: { name: "Name", email: "Email", subject: "Subject", message: "Message" },

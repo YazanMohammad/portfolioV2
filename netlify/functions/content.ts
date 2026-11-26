@@ -1,5 +1,6 @@
+import { mergeSettings } from "../../shared/settings";
 import { db } from "../../db/client";
-import { education, experience, profile, projects, skills } from "../../db/schema";
+import { education, experience, profile, projects, skills, siteSettings } from "../../db/schema";
 import { handle, json, notFound, publicCacheHeaders, toPublicContent } from "../../server/index";
 
 export const config = { path: "/api/content", method: "GET" };
@@ -12,6 +13,7 @@ export default handle(async (req) => {
     db.select().from(projects), db.select().from(experience),
     db.select().from(education), db.select().from(skills),
   ]);
-  return json(toPublicContent({ profile: owner, projects: projectRows, experience: experienceRows,
-    education: educationRows, skills: skillRows }), { headers: publicCacheHeaders(["content"]) });
+  const settings = await db.query.siteSettings.findFirst();
+  return json({ ...toPublicContent({ profile: owner, projects: projectRows, experience: experienceRows,
+    education: educationRows, skills: skillRows }), settings: mergeSettings(settings) }, { headers: publicCacheHeaders(["content"]) });
 });

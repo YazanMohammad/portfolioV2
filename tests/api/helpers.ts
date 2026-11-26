@@ -34,7 +34,7 @@ export async function resetDb(): Promise<void> {
   assertSafeReset(process.env);
   assertDatabaseBinding(process.env.DATABASE_URL_TEST!);
   await db.execute(sql`TRUNCATE TABLE profile, projects, experience, education, skills, messages,
-    login_attempts, admin_sessions, site_state RESTART IDENTITY CASCADE`);
+    login_attempts, admin_sessions, site_state, site_settings RESTART IDENTITY CASCADE`);
   blobStore.clear();
   purgeSpy.mockReset();
 }
