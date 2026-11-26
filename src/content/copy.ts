@@ -2,12 +2,12 @@
 // PROFILE_INTRO and PROFILE_ABOUT by relative path.
 
 export const PROFILE_INTRO =
-  "I'm an AI engineer in Jordan. I build web apps with React and ASP.NET Core, and I work with LLMs.";
+  "I'm an AI Engineer in Jordan. I write web apps with React and ASP.NET Core, and work with LLMs.";
 
 export const PROFILE_ABOUT = [
-  "I write TypeScript, Python and C#. I build web apps from the database to the screen, with React on the front and ASP.NET Core and MS SQL Server behind it.",
-  "Before that I was a software engineering intern at Xocialive in Jordan, from Sep 2024 to Jan 2025. I built and maintained web apps with React, ASP.NET Core and MS SQL Server, helped on the backend, tuned database queries and worked with the team on the UI.",
-  "I studied computer science at Zarqa University. I'm open to full-time roles and freelance projects, and the form below reaches me.",
+  "I write TypeScript, Python and C#. My web projects use React, ASP.NET Core and MS SQL Server.",
+  "At Xocialive, I worked as a software engineering intern. I built and maintained web apps, worked on the backend and database queries, and helped the team with UI changes.",
+  "I studied computer science at Zarqa University. I'm open to full-time roles and freelance work.",
 ].join("\n\n");
 
 export const siteCopy = {
@@ -22,7 +22,7 @@ export const siteCopy = {
     contact: "Contact",
   },
   hero: {
-    heading: "AI engineer who builds software for teams",
+    heading: "I build for the web.",
     primary: "See my work",
     secondary: "Download CV",
     emailLabel: "Email me",
@@ -61,14 +61,14 @@ export const siteCopy = {
     links: "Links",
     notFound: {
       heading: "Project not found",
-      line: "This project is not on the site. The list of projects is one click away.",
+      line: "I couldn't find that project. You can find my work below.",
       action: "See all work",
     },
     loadError: "The project did not load. Reload the page to try again.",
   },
   notFound: {
     heading: "Page not found",
-    line: "This address does not lead anywhere. The work is on the home page.",
+    line: "There's nothing at this address. My work is on the home page.",
     action: "See my work",
   },
   footer: { rights: "Yazan Mohammad. All rights reserved.", sections: "On this page", elsewhere: "Elsewhere", github: "GitHub", linkedin: "LinkedIn", email: "Email" },

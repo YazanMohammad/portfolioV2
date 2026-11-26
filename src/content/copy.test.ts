@@ -40,7 +40,7 @@ describe("profile copy", () => {
   });
 
   it("has a static hero heading",() => {
-    expect(siteCopy.hero.heading).toBe("AI engineer who builds software for teams");
+    expect(siteCopy.hero.heading).toBe("I build for the web.");
   });
 
   it("starts the hero buttons with a button verb", () => {

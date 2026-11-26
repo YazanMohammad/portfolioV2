@@ -81,7 +81,7 @@ describe("siteHead transformIndexHtml", () => {
 
   it("has the static hero with no CV button and no Replit mention", () => {
     const out = transform();
-    expect(out).toContain("AI engineer who builds software for teams");
+    expect(out).toContain("I build for the web.");
     expect(out).not.toMatch(/download cv/i);
     expect(out).not.toMatch(/replit/i);
   });
@@ -103,7 +103,7 @@ describe("strict CSP (script-src 'self')", () => {
 
   it("emits no inline executable script (only the ld+json data block)", () => {
     expect(inlineExecutable(transform("https://example.com"))).toEqual([]);
-    expect(template).toContain('<script src="/boot.js"></script>');
+    expect(template).not.toContain('/boot.js');
   });
 
   it("built dist/index.html has none either, when a build exists", () => {
