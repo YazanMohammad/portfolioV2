@@ -86,4 +86,4 @@ export default adminHandler(async req => {
   return json(result, { status: 201, headers: { "Cache-Control": "no-store" } });
 });
 
-export const config: Config = { path: PATH };
+export const config: Config = { path: "/api/admin/files" };

@@ -49,6 +49,8 @@ test("admin edits, public reflects, contact message round trip", async ({ page, 
   await visitor.goto("/");
   await visitor.getByLabel("Name", { exact: true }).fill("Smoke Tester");
   await visitor.getByLabel("Email", { exact: true }).fill("smoke@example.com");
+  // The inbox lists subject, not message body; keep its selector unique to this run.
+  await visitor.getByLabel("Subject", { exact: true }).fill(`Smoke ${stamp}`);
   await visitor.getByLabel("Message", { exact: true }).fill(`Smoke ${stamp}`);
   await visitor.getByRole("button", { name: "Send message" }).click();
   await expect(visitor.getByText("Your message is sent.")).toBeVisible();

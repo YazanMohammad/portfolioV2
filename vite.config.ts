@@ -28,6 +28,8 @@ export default defineConfig({
   },
   server: {
     host: "0.0.0.0",
+    // Netlify serves the production CSP locally; React Refresh needs an inline preamble.
+    hmr: process.env.NETLIFY_DEV === "true" ? false : undefined,
     watch: { ignored: ["**/.taste-skill/**", "**/shots/**"] },
   },
 });
