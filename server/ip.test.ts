@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { clientIp, hashIp, ipBucket } from "./ip";
 
 const SECRET_A = crypto.randomBytes(32).toString("base64");
@@ -101,4 +101,18 @@ it("short SESSION_SECRET throws", () => {
   expect(() => hashIp("203.0.113.7")).toThrow();
   delete process.env.SESSION_SECRET;
   expect(() => hashIp("203.0.113.7")).toThrow();
+});
+
+it("a too-short SESSION_SECRET logs one line naming the format, never the value, and throws", () => {
+  const bad = "not-base64-enough";
+  process.env.SESSION_SECRET = bad;
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  expect(() => hashIp("203.0.113.7")).toThrow("SESSION_SECRET");
+  expect(log).toHaveBeenCalledTimes(1);
+  const line = String(log.mock.calls[0][0]);
+  expect(line).toContain("SESSION_SECRET");
+  expect(line).toMatch(/base64/);
+  expect(line).toMatch(/32/);
+  expect(line).not.toContain(bad);
+  log.mockRestore();
 });

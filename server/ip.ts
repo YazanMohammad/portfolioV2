@@ -49,7 +49,11 @@ export function ipBucket(ip: string): string {
 
 function hashKey(): Buffer {
   const key = Buffer.from(env("SESSION_SECRET"), "base64");
-  if (key.length < MIN_KEY_BYTES) throw new Error("SESSION_SECRET must be at least 32 bytes (base64)");
+  if (key.length < MIN_KEY_BYTES) {
+    // One clear line for the operator. The caller still gets a generic 500, and no value is logged.
+    console.error("SESSION_SECRET is invalid: it must be base64 of at least 32 random bytes (make one with: node -e \"console.log(require('crypto').randomBytes(32).toString('base64'))\")");
+    throw new Error("SESSION_SECRET must be at least 32 bytes (base64)");
+  }
   return key;
 }
 

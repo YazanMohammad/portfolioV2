@@ -75,3 +75,14 @@ describe("api-not-found", () => {
     expect(body.error.code ?? body.code).toBe("not_found");
   });
 });
+
+describe("NETLIFY_DEPLOY.md", () => {
+  it("names every required env variable", () => {
+    const doc = readFileSync("NETLIFY_DEPLOY.md", "utf8");
+    const src = readFileSync("server/env.ts", "utf8");
+    const names = src.match(/type EnvName = ([^;]+);/)![1].match(/"([A-Z_]+)"/g)!.map((n) => n.replace(/"/g, ""));
+    expect(names.length).toBeGreaterThan(0);
+    for (const name of names) expect(doc, name).toContain(`\`${name}\``);
+    expect(doc).toContain("randomBytes(32).toString('base64')");
+  });
+});
