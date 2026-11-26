@@ -44,7 +44,9 @@ export function noContent(headers?: HeadersInit): Response {
 export async function readJson<S extends ZodTypeAny>(req: Request, schema: S): Promise<z.infer<S>> {
   let data: unknown;
   try {
-    data = await req.json();
+    const text = await req.text();
+    if (new TextEncoder().encode(text).byteLength > 65536) throw new Error("Request too large");
+    data = JSON.parse(text);
   } catch {
     throw fail("validation", "Invalid JSON.", { fields: { "": "Send a JSON object." } });
   }
