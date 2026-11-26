@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import type { PublicContent } from "@shared/index";
-import { HandStroke } from "./Poster";
+import { Dither } from "./Dither";
 import { siteCopy } from "@/content/copy";
 import { safeHref } from "@/lib/site/safe-href";
 export function Footer({profile,contactForm}:{profile:PublicContent["profile"];contactForm?:ReactNode}) {
   const github=safeHref(profile.githubUrl), linkedin=safeHref(profile.linkedinUrl), mail=safeHref(`mailto:${profile.email}`,{allowMailto:true});
   return <footer className="footer" id="contact" aria-labelledby="close-h"><div className="wrap">
-    <div className="contact-grid"><div><p className="eyebrow">05 / Contact</p><h2 id="close-h">{siteCopy.contact.heading}</h2><p className="contact-lead">{siteCopy.contact.lead}</p><HandStroke kind="arrow" /></div><div>{contactForm ?? (mail && <a className="text-link" href={mail}>{siteCopy.hero.emailLabel}</a>)}</div></div>
-    </div><div className="footer__ink"><div className="wrap footer__legal"><span>{profile.name} / {profile.headline}</span><div className="footer__social">{github && <a href={github}>{siteCopy.footer.github}</a>}{linkedin && <a href={linkedin}>{siteCopy.footer.linkedin}</a>}</div><p>Set in Instrument Serif &amp; Instrument Sans.</p></div>
+    <div className="contact-grid"><div><p className="eyebrow"><span aria-hidden="true">[05] </span>Contact</p><h2 id="close-h">{siteCopy.contact.heading}</h2><p className="contact-lead">{siteCopy.contact.lead}</p><span className="contact-arrow" aria-hidden="true">→</span><Dither shape={2} className="section-art" /></div><div>{contactForm ?? (mail && <a className="text-link" href={mail}>{siteCopy.hero.emailLabel}</a>)}</div></div>
+    </div><div className="footer__ink"><div className="wrap footer__legal"><span>{profile.name} / {profile.headline}</span><div className="footer__social">{github && <a href={github}>{siteCopy.footer.github}</a>}{linkedin && <a href={linkedin}>{siteCopy.footer.linkedin}</a>}</div></div>
   </div></footer>;
 }

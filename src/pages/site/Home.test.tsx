@@ -101,6 +101,7 @@ describe("Home", () => {
   it("keeps the contact heading readable without a script-owned moment", async () => {
     resolve(); const {container}=renderWithClient(<Home />);
     expect(screen.getByRole("heading",{level:2,name:siteCopy.contact.heading})).toBeVisible();
-    expect(container.querySelector("[data-moment], canvas")).toBeNull();
+    expect(container.querySelector("[data-moment]")).toBeNull();
+    container.querySelectorAll("canvas").forEach(canvas => expect(canvas).toHaveAttribute("aria-hidden", "true"));
   });
 });

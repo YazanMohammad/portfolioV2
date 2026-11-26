@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from "react";
 import type { PublicContent } from "@shared/index";
-import { HandStroke } from "./Poster";
+
 import { siteCopy } from "@/content/copy";
 import "./site.css";
 import "./poster.css";
@@ -15,7 +15,7 @@ export function Nav({ sections, name = "" }: { sections: NavSection[]; name?: st
     <a className="nav__logo" href="/#top">{name}</a>
     <button ref={toggle} className="nav__toggle" type="button" aria-expanded={open} aria-controls={id} onClick={()=>setOpen(!open)}>{open ? "Close −" : "Index +"}</button>
     <nav id={id} className={`nav__links${open ? " is-open" : ""}`} aria-label={siteCopy.mainNavLabel}>
-      {sections.map(s=><a key={s.id} href={`#${s.id}`} aria-current={active === s.id ? "location" : undefined} onClick={()=>{setOpen(false);setActive(s.id);}}>{s.label}{active === s.id && <HandStroke kind="circle" />}</a>)}
+      {sections.map(s=><a key={s.id} href={`#${s.id}`} aria-current={active === s.id ? "location" : undefined} onClick={()=>{setOpen(false);setActive(s.id);}}>{s.label}</a>)}
     </nav>
   </div></header>;
 }

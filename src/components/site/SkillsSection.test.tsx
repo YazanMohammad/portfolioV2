@@ -18,9 +18,8 @@ describe("SkillsSection", () => {
     const { container } = render(<SkillsSection skills={[sk("A", "Langs", null), sk("B", "Tools", null), sk("C", "Langs", null)]} />);
     expect(container.querySelector("section#skills")).not.toBeNull();
     expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Langs", "Tools"]);
-    const lists = screen.getAllByRole("list");
-    expect(lists[0].textContent).toBe("AC");
-    expect(lists[1].textContent).toBe("B");
+    expect(screen.getAllByRole("list")).toHaveLength(1);
+    expect(screen.getAllByRole("listitem").map(item => item.textContent)).toEqual(["A", "C", "B"]);
   });
   it("keeps every skill as plain text even when an icon is supplied", () => {
     const {container}=render(<SkillsSection skills={[sk("TypeScript","Languages","typescript"),sk("LLMs","Tools",null)]}/>);

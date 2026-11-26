@@ -37,7 +37,7 @@ export function SiteLayout({
 }) {
   const sections = navSections(content);
   return (
-    <div className="site-shell">
+    <div className="site-shell"><div className="drawing-grid" aria-hidden="true" />
       <Nav sections={sections} name={content.profile.name} projects={content.projects} />
       <main id="top" tabIndex={-1}>{children}</main>
       <Footer profile={content.profile} contactForm={contactForm} />

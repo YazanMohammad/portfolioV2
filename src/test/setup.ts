@@ -6,6 +6,9 @@ afterEach(() => {
   cleanup();
 });
 
+// jsdom has no raster backend; Dither tests install their own drawing spy.
+HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext;
+
 // jsdom gaps that Radix UI and the site's motion code rely on.
 if (!window.matchMedia) {
   window.matchMedia = (query: string) =>

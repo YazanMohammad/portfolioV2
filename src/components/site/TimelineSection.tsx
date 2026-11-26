@@ -1,10 +1,11 @@
 import type { PublicContent } from "@shared/index";
+import { Dither } from "./Dither";
 import { siteCopy } from "@/content/copy";
 import { formatRange } from "@/lib/site/format";
 export function TimelineSection({experience,education}:{experience:PublicContent["experience"];education:PublicContent["education"]}) {
   if(!experience.length&&!education.length) return null;
   return <section className="section experience-band" id="experience" aria-labelledby="experience-h"><div className="wrap editorial-grid">
-    <div className="section-heading"><p className="eyebrow">02 / Background</p><h2 id="experience-h">{siteCopy.timeline.heading}</h2></div>
+    <Dither shape={1} className="section-art" /><div className="section-heading"><p className="eyebrow"><span aria-hidden="true">[02] </span>Experience</p><h2 id="experience-h">{siteCopy.timeline.heading}</h2></div>
     <div className="timeline">
     {experience.length>0 && <div className="timeline__group"><h3>{siteCopy.timeline.experience}</h3><ul className="rows">{experience.map(e=>{
       const ai=e.position.trim().toLowerCase()==="ai engineer";
