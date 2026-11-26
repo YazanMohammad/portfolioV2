@@ -57,8 +57,6 @@ export function ContactForm() {
     } finally { locked.current = false; }
   }
   return (
-    // system.js binds only form.form, with no React opt-out. Put the kit's
-    // .form grid on the inner div so it cannot change native validation or submit.
     <form onSubmit={submit} action="/api/messages" method="post" aria-busy={state === "sending"}>
         <div className="form">
           {fields.map(field => {

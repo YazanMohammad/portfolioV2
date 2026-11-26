@@ -4,7 +4,6 @@ import { renderWithClient } from "@/test/utils";
 import { siteCopy } from "@/content/copy";
 import NotFound from "./NotFound";
 vi.mock("@/lib/api", async (original) => ({ ...await original<typeof import("@/lib/api")>(), apiGet: vi.fn(() => new Promise(() => {})) }));
-vi.mock("@/lib/site/kit", () => ({ setKitEnabled: vi.fn(), refreshKit: vi.fn() }));
 it("renders page 404 with one h1, React metadata, home action and only existing section anchors", () => {
   const { container } = renderWithClient(<NotFound />, { path: "/missing" });
   expect(screen.getByRole("heading", { level: 1, name: siteCopy.notFound.heading })).toBeInTheDocument();

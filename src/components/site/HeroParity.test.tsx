@@ -25,15 +25,6 @@ function shell(profileOver: object | null): string {
 import { writeFileSync } from "node:fs";
 const require_write = (p: string, s: string) => writeFileSync(p, s);
 
-type Node_ = { tag: string; cls: string[]; kids: Node_[] };
-function shape(el: Element): Node_ {
-  return {
-    tag: el.tagName.toLowerCase(),
-    cls: [...el.classList].sort(),
-    kids: [...el.children].map(shape),
-  };
-}
-
 const content = fallback as unknown as PublicContent;
 
 describe("Hero / static shell parity", () => {
@@ -42,13 +33,13 @@ describe("Hero / static shell parity", () => {
     ["with cv, status and no location", { cvUrl: "/cv", availabilityText: "Open to work", location: null }],
     ["with a javascript: cv", { cvUrl: "javascript:alert(1)" as unknown as "/cv" }],
   ] as const) {
-    it(`text column matches the shell for: ${name}`, () => {
+    it(`name, intro and safe CV match the shell for: ${name}`, () => {
       const profile = { ...content.profile, ...(over ?? {}) };
       const doc = new DOMParser().parseFromString(shell(over), "text/html");
-      const shellText = doc.querySelector(".hero__text")!;
       const { container } = render(<Hero profile={profile} projects={content.projects} />);
-      const reactText = container.querySelector(".hero__text")!;
-      expect(shape(reactText)).toEqual(shape(shellText));
+      expect(container.querySelector("h1")?.textContent).toBe(doc.querySelector("h1")?.textContent);
+      expect(container.querySelector(".hero__lead")?.textContent).toBe(doc.querySelector(".hero__lead")?.textContent);
+      expect(container.querySelector('a[href="/cv"]')?.getAttribute("href")).toBe(doc.querySelector('a[href="/cv"]')?.getAttribute("href"));
     });
   }
 });

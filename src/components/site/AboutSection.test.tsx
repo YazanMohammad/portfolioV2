@@ -9,10 +9,10 @@ describe("AboutSection", () => {
     const { container } = render(<AboutSection profile={{ ...profile, about: " \n " }} />);
     expect(container).toBeEmptyDOMElement();
   });
-  it("renders paragraphs and the about monogram slot without a caption", () => {
+  it("renders paragraphs without inventing a portrait", () => {
     const { container } = render(<AboutSection profile={{ ...profile, about: "a\n\nb", photoUrl: null }} />);
-    expect([...container.querySelectorAll("p")].map(p => p.textContent)).toEqual(["a", "b"]);
-    expect(screen.getByRole("img", { name: profile.name })).toHaveClass("photo-slot--about");
+    expect([...container.querySelectorAll(".about-copy p")].map(p => p.textContent)).toEqual(["a", "b"]);
+    expect(screen.queryByRole("img")).toBeNull();
     expect(container.querySelector("figcaption")).toBeNull();
   });
 });

@@ -34,17 +34,17 @@ describe("TimelineSection", () => {
       edu({ id: 3, degree: "Third degree", startDate: "2020-01", endDate: "2021-01", sortOrder: 10 }),
     ]} />);
     const lists = container.querySelectorAll(".rows");
-    expect([...lists[0].querySelectorAll(":scope > li > .rows__name")].map((e) => e.textContent)).toEqual(["First", "Second", "Third"]);
-    expect([...lists[1].querySelectorAll(":scope > li > .rows__name")].map((e) => e.textContent)).toEqual(["First degree", "Second degree", "Third degree"]);
+    expect([...lists[0].querySelectorAll("h4")].map((e) => e.textContent)).toEqual(["First", "Second", "Third"]);
+    expect([...lists[1].querySelectorAll("h4")].map((e) => e.textContent)).toEqual(["First degree", "Second degree", "Third degree"]);
   });
   it("education without description and location shows degree and school only", () => {
     const { container } = render(<TimelineSection experience={[]} education={[edu()]} />);
     const row = container.querySelector(".rows > li")!;
     expect(row.textContent).toBe("B.S. Computer ScienceZarqa University");
     expect(row.querySelector(".rows__value")).toBeNull();
-    expect(row.querySelectorAll(".timeline__meta > span")).toHaveLength(1);
+    expect(row.querySelectorAll(".timeline__meta")).toHaveLength(1);
     expect(row.querySelector(".timeline__meta")?.textContent).toBe("Zarqa University");
-    expect(row.querySelector(":scope > p:not(.timeline__meta), ul")).toBeNull();
+    expect(row.querySelector("ul")).toBeNull();
   });
   it("renders nothing when empty; heading and group with only education", () => {
     const empty = render(<TimelineSection experience={[]} education={[]} />);

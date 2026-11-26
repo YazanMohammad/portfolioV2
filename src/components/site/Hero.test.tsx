@@ -11,10 +11,10 @@ const view = (over: Partial<PublicContent["profile"]> = {}, projects = content.p
   render(<Hero profile={{ ...base, ...over }} projects={projects} />);
 
 describe("Hero", () => {
-  it("has the copy heading as the h1 and the name and headline as the kicker", () => {
+  it("sets the name as h1 and role as kicker", () => {
     const { container } = view();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(siteCopy.hero.heading);
-    expect(container.querySelector(".hero__kicker")).toHaveTextContent("Yazan Mohammad, AI Engineer");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(base.name);
+    expect(container.querySelector(".hero__kicker")).toHaveTextContent("AI Engineer");
   });
 
   it("points the primary action at #work", () => {
@@ -55,31 +55,4 @@ describe("Hero", () => {
     expect(container.textContent).not.toContain("Jordan, ");
   });
 
-  it("links the email with mailto", () => {
-    view();
-    expect(screen.getByRole("link", { name: siteCopy.hero.emailLabel })).toHaveAttribute("href", `mailto:${base.email}`);
-  });
-
-  it("shows the real project list in the stage", () => {
-    const { container } = view();
-    const stage = container.querySelector(".hero__art")!;
-    for (const p of content.projects) {
-      expect(stage).toHaveTextContent(p.title);
-      expect(stage).toHaveTextContent(p.summary);
-    }
-  });
-
-  it("names the stage once as a picture and keeps its inner window out of the tree", () => {
-    const { container } = view();
-    const stage = container.querySelector(".hero__art")!;
-    expect(stage).toHaveAttribute("role", "img");
-    expect(stage).toHaveAttribute("aria-label", `${siteCopy.hero.stageTitle}: ${content.projects.map((p) => p.title).join(", ")}`);
-    expect(stage.querySelector(".hero-win")).toHaveAttribute("aria-hidden", "true");
-    expect(stage.querySelector(".hero-win")).not.toHaveAttribute("role");
-  });
-
-  it("renders no stage when there are no projects", () => {
-    const { container } = view({}, []);
-    expect(container.querySelector(".hero__art")).toBeNull();
-  });
 });

@@ -9,7 +9,6 @@ import { readFileSync } from "node:fs";
 import Project from "./Project";
 
 vi.mock("@/lib/api", async (original) => ({ ...await original<typeof import("@/lib/api")>(), apiGet: vi.fn() }));
-vi.mock("@/lib/site/kit", () => ({ setKitEnabled: vi.fn(), refreshKit: vi.fn() }));
 const content = fallback as unknown as PublicContent;
 const card = content.projects[0];
 const project: PublicProject = { ...card, body: "# Details\n\nBuilt with care.", role: "Developer", technologies: ["React", "TypeScript"], liveUrl: "https://example.com", githubUrl: "https://github.com/example/demo", imageKey: "folder/picture.png", imageUrl: null, imageAlt: "Project screenshot" };

@@ -5,8 +5,6 @@ import fallback from "@/content/fallback.json";
 import { renderWithClient } from "@/test/utils";
 import { siteCopy } from "@/content/copy";
 
-const kit = vi.hoisted(() => ({ setKitEnabled: vi.fn(), refreshKit: vi.fn(async () => {}) }));
-vi.mock("@/lib/site/kit", () => kit);
 
 import { SiteLayout } from "./SiteLayout";
 
@@ -15,7 +13,7 @@ const content = fallback as unknown as PublicContent;
 describe("SiteLayout", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("renders skip link, nav, main#top and footer, and drives the kit", () => {
+  it("renders skip link, nav, focusable main and contact footer", () => {
     const { unmount } = renderWithClient(
       <SiteLayout content={content}><p>child</p></SiteLayout>,
     );
@@ -23,10 +21,8 @@ describe("SiteLayout", () => {
     expect(document.querySelector("main#top")).toHaveTextContent("child");
     expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
     expect(document.querySelector("footer#contact")).not.toBeNull();
-    expect(kit.setKitEnabled).toHaveBeenCalledWith(true);
-    expect(kit.refreshKit).toHaveBeenCalled();
+    expect(document.querySelector("main#top")).toHaveAttribute("tabindex","-1");
     unmount();
-    expect(kit.setKitEnabled).toHaveBeenLastCalledWith(false);
   });
 
   it("lists only the nav sections that have content", () => {
@@ -46,17 +42,4 @@ describe("SiteLayout", () => {
     expect(screen.getByRole("form", { name: "slot" })).toBeInTheDocument();
   });
 
-  it("emits the moment markup only when asked", () => {
-    const { container, unmount } = renderWithClient(<SiteLayout content={content}><p /></SiteLayout>);
-    const plain = container.querySelector("footer#contact")!;
-    expect(plain).not.toHaveAttribute("data-moment");
-    expect(plain.getAttribute("style") ?? "").not.toContain("--h");
-    expect(plain.querySelector(".mo-la__type, .mo-la__sub")).toBeNull();
-    expect(plain.querySelector("h2")).toHaveTextContent(siteCopy.contact.heading);
-    unmount();
-    const on = renderWithClient(<SiteLayout content={content} moment><p /></SiteLayout>).container.querySelector("footer#contact")!;
-    expect(on).toHaveAttribute("data-moment", "letters-assemble");
-    expect(on.querySelector("h2.mo-la__type")).not.toBeNull();
-    expect(on.querySelector("p.mo-la__sub")).not.toBeNull();
-  });
 });

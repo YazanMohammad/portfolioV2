@@ -4,7 +4,6 @@ import { apiSend } from "@/lib/api";
 import { siteCopy } from "@/content/copy";
 import { ContactForm } from "./ContactForm";
 import { makeApiError } from "@/test/utils";
-import systemSource from "../../../public/assets/system.js?raw";
 vi.mock("@/lib/api", async importOriginal => ({ ...await importOriginal<typeof import("@/lib/api")>(), apiSend: vi.fn() }));
 const send = vi.mocked(apiSend);
 const values = { name: "Ada Lovelace", email: "ada@example.com", subject: "A project", message: "Build a site" };
@@ -95,15 +94,6 @@ describe("ContactForm", () => {
     const wrapper = trap.closest('[aria-hidden="true"]')!; expect(wrapper).not.toBeVisible();
     expect(wrapper.querySelector("label")).not.toBeVisible();
     expect(screen.queryByRole("textbox", { name: "Website" })).toBeNull();
-  });
-  it("keeps actual kit form initialization from mutating or intercepting React submit", async () => {
-    const pending = deferred(); send.mockReturnValue(pending.promise); render(<ContactForm />); fill();
-    const formsSource = systemSource.slice(systemSource.indexOf("function forms()"), systemSource.indexOf("/* ------------------------------------------------------------------ peek"));
-    expect(formsSource).toContain("form.form"); new Function(formsSource + "; forms();")();
-    expect(form().noValidate).toBe(false); expect(form()).not.toHaveAttribute("data-endpoint");
-    fireEvent.submit(form()); expect(send).toHaveBeenCalledTimes(1);
-    await act(async () => pending.resolve({ ok: true }));
-    expect(screen.getByRole("status")).toHaveTextContent(siteCopy.contact.sent);
   });
   it("no state update or reset after unmount on success", async () => {
     const pending = deferred(); send.mockReturnValue(pending.promise);

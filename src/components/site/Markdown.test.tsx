@@ -4,6 +4,12 @@ import { readFileSync, readdirSync } from "node:fs";
 import { Markdown } from "./Markdown";
 
 describe("Markdown", () => {
+  it("starts article sections at h2 and prevents skipped heading levels", () => {
+    render(<Markdown article source={'## First section\n\n#### Nested section\n\n## Next section'} />);
+    expect(screen.getByRole("heading", {name:"First section",level:2})).toBeInTheDocument();
+    expect(screen.getByRole("heading", {name:"Nested section",level:3})).toBeInTheDocument();
+    expect(screen.getByRole("heading", {name:"Next section",level:2})).toBeInTheDocument();
+  });
   it("renders safe GFM with shifted headings and scrollable code", () => {
     const { container } = render(<Markdown source={'# One\n\n## Two\n\n### Three\n\n#### Four\n\n##### Five\n\n###### Six\n\n~~removed~~\n\n| A | B |\n| - | - |\n| x | y |\n\n```ts\n' + 'x'.repeat(500) + '\n```'} />);
     for (const [name, level] of [["One", 2], ["Two", 3], ["Three", 4], ["Four", 4], ["Five", 5], ["Six", 6]] as const) expect(screen.getByRole("heading", { name, level })).toBeInTheDocument();

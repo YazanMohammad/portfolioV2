@@ -46,6 +46,13 @@
   --display-stretch: 96%;
   --ly-scale: 1.04;
 }
+/* Public editorial palette is scoped: the admin keeps the root palette above. */
+.site-shell {
+  --p-bg: #f4f1ea; --p-surface: #e9e3d8; --p-ink: #24221f; --p-muted: #625c54;
+  --p-rule: #c6beb1; --p-accent: #a33424; --p-action: #24221f; --p-action-ink: #f4f1ea;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-text: "Instrument Sans", system-ui, sans-serif;
+}
 /* SITE TOKENS END */
 
 /* admin tokens: the shadcn colour names map straight onto the site tokens above (contract 9.6), so admin and site share one

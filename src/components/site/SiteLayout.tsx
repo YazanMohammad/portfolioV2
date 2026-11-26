@@ -1,8 +1,6 @@
-import { useEffect, type ReactNode } from "react";
-import { useLocation } from "wouter";
+import type { ReactNode } from "react";
 import type { PublicContent } from "@shared/index";
 import { siteCopy } from "@/content/copy";
-import { refreshKit, setKitEnabled } from "@/lib/site/kit";
 import { sectionsPresent } from "@/lib/site/sections";
 import { Footer } from "./Footer";
 import { Nav, type NavSection } from "./Nav";
@@ -30,33 +28,18 @@ export function SiteLayout({
   children,
   content,
   contactForm,
-  moment = false,
 }: {
   children: ReactNode;
   content: PublicContent;
-  /** Slot for the contact form (Task 9); rendered in the dealt close. */
+  /** The existing contact form is shared by the public routes. */
   contactForm?: ReactNode;
-  /** The dealt letters-assemble close. Home only; every other page gets a plain one-screen footer. */
-  moment?: boolean;
 }) {
-  const [location] = useLocation();
-
-  useEffect(() => {
-    setKitEnabled(true);
-    return () => setKitEnabled(false);
-  }, []);
-
-  // after the markup is committed: system.js / layout.js bind once, the refresh covers later markup
-  useEffect(() => {
-    void refreshKit();
-  }, [content, location]);
-
   const sections = navSections(content);
   return (
-    <>
+    <div className="site-shell">
       <Nav sections={sections} name={content.profile.name} projects={content.projects} />
-      <main id="top">{children}</main>
-      <Footer profile={content.profile} sections={sections} contactForm={contactForm} moment={moment} />
-    </>
+      <main id="top" tabIndex={-1}>{children}</main>
+      <Footer profile={content.profile} contactForm={contactForm} />
+    </div>
   );
 }

@@ -40,7 +40,7 @@ export default function Project() {
               </dd></div>}
             </dl>}
             {project.imageKey && <div className="project-picture"><img src={fileUrl(project.imageKey)} alt={project.imageAlt ?? ""} decoding="async" /></div>}
-            {project.body.trim() && <div className="measure project-body"><Markdown source={project.body} /></div>}
+            {project.body.trim() && <div className="measure project-body"><Markdown article source={project.body} /></div>}
           </>}
         </div>
       </article>

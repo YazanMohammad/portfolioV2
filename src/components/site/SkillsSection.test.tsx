@@ -22,21 +22,10 @@ describe("SkillsSection", () => {
     expect(lists[0].textContent).toBe("AC");
     expect(lists[1].textContent).toBe("B");
   });
-  it("shows a decorative icon only for a known slug", () => {
-    const { container } = render(<SkillsSection skills={[sk("TypeScript", "L", "typescript"), sk("Mystery", "L", "nope"), sk("LLMs", "L", null)]} />);
-    const imgs = container.querySelectorAll("img");
-    expect(imgs).toHaveLength(1);
-    expect(imgs[0]).toHaveAttribute("src", "/icons/typescript.svg");
-    expect(imgs[0]).toHaveAttribute("alt", "");
-    expect(imgs[0]).toHaveAttribute("width");
-    expect(imgs[0]).toHaveAttribute("height");
-    for (const name of ["Mystery", "LLMs"]) {
-      const item = screen.getByText(name).closest("li")!;
-      expect(item.textContent).toBe(name);
-      expect(within(item).queryByText(name)).toBeInTheDocument();
-      expect(item.querySelector("img, svg, .ic-tile")).toBeNull();
-      expect(item.children).toHaveLength(1);
-    }
+  it("keeps every skill as plain text even when an icon is supplied", () => {
+    const {container}=render(<SkillsSection skills={[sk("TypeScript","Languages","typescript"),sk("LLMs","Tools",null)]}/>);
+    expect(screen.getByText("TypeScript")).toBeInTheDocument(); expect(screen.getByText("LLMs")).toBeInTheDocument();
+    expect(container.querySelector("img,svg")).toBeNull();
   });
   it("has no levels, bars or percentages", () => {
     const { container } = render(<SkillsSection skills={[sk("TypeScript", "L", "typescript")]} />);

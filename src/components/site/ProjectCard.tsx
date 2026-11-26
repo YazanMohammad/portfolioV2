@@ -2,32 +2,12 @@ import { Link } from "wouter";
 import type { ProjectCard as ProjectCardData } from "@shared/index";
 import { ProjectFrame } from "./ProjectFrame";
 import { ProjectLinks } from "./ProjectLinks";
-
 export function Tags({ items }: { items: string[] }) {
-  if (items.length === 0) return null;
-  return <ul className="tags">{items.map((t) => <li key={t}>{t}</li>)}</ul>;
+  return items.length ? <ul className="tags">{items.map(t=><li key={t}>{t}</li>)}</ul> : null;
 }
-
-/** The project's words: category, title (links to its page), summary, technologies, links. */
-export function ProjectText({ project }: { project: ProjectCardData }) {
-  return (
-    <>
-      <p className="project-card__cat">{project.category}</p>
-      <h3><Link href={`/projects/${project.slug}`}>{project.title}</Link></h3>
-      <p>{project.summary}</p>
-      <Tags items={project.technologies} />
-      <ProjectLinks project={project} />
-    </>
-  );
+export function ProjectText({project}:{project:ProjectCardData}) {
+  return <><p className="project-card__cat eyebrow">{project.category}</p><h3><Link href={`/projects/${project.slug}`}>{project.title}</Link></h3><p className="project-summary">{project.summary}</p><Tags items={project.technologies}/><ProjectLinks project={project}/></>;
 }
-
-/** Every project after the first: an open card (cards.md, kit `.card--open`): its words on the page ground,
- *  then a direct `.panel` child (the motion layer lifts it) holding the picture frame (`.frame__img` zooms). */
-export function ProjectCard({ project }: { project: ProjectCardData }) {
-  return (
-    <article className="card card--open span-6 project-card">
-      <ProjectText project={project} />
-      <div className="panel project-card__panel"><ProjectFrame project={project} /></div>
-    </article>
-  );
+export function ProjectCard({project,index=0}:{project:ProjectCardData;index?:number}) {
+  return <article className="project-entry"><span className="project-number">{String(index+1).padStart(2,"0")}</span><div className="project-text"><ProjectText project={project}/></div><div className="project-visual"><ProjectFrame project={project}/></div></article>;
 }

@@ -8,9 +8,9 @@ const profile = (fallback as unknown as PublicContent).profile;
 describe("ContactSection footer slot composition", () => {
   it("puts contact and its safe mail link only in the existing closing footer", () => {
     const { container } = render(<Footer profile={profile} contactForm={<ContactSection profile={profile} />} />);
-    const footer = container.querySelector("footer.closing#contact")!;
+    const footer = container.querySelector("footer#contact")!;
     expect(container.querySelectorAll("#contact")).toHaveLength(1);
-    expect(footer.querySelector(".closing__cta form")).not.toBeNull();
+    expect(footer.querySelector(".contact-grid form")).not.toBeNull();
     expect(screen.getByRole("link", { name: profile.email })).toHaveAttribute("href", `mailto:${profile.email}`);
     expect(footer.querySelectorAll("h2")).toHaveLength(1);
   });

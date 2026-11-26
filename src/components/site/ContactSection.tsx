@@ -3,7 +3,7 @@ import { siteCopy } from "@/content/copy";
 import { safeHref } from "@/lib/site/safe-href";
 import { ContactForm } from "./ContactForm";
 
-/** Row-one content for Footer.contactForm; never mount as a separate #contact section.
+/** Content for Footer.contactForm; the footer owns the only #contact anchor.
  * <Footer profile={profile} contactForm={<ContactSection profile={profile} />} />
  * Footer owns the contact heading, lead and the only #contact anchor.
  */
