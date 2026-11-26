@@ -1,9 +1,11 @@
-import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useSaveShortcut, useUnsavedGuard } from "@/lib/admin/unsaved";
 
 type Props = {
   formId: string;
+  shell?: boolean;
   dirty: boolean;
   saving: boolean;
   disabled?: boolean;
@@ -12,7 +14,9 @@ type Props = {
   onDiscard: () => void;
 };
 
-export function SaveBar({ formId, dirty, saving, disabled = false, formError, onSave, onDiscard }: Props) {
+export function SaveBar({ formId, shell = false, dirty, saving, disabled = false, formError, onSave, onDiscard }: Props) {
+  const [target,setTarget] = useState<HTMLElement|null>(null);
+  useEffect(()=>{setTarget(shell ? document.getElementById("admin-save-slot") : null);},[shell]);
   // Set synchronously so a second click or key repeat is ignored before React re-renders.
   const busy = useRef(false);
   const savingNow = useRef(saving);
@@ -42,7 +46,7 @@ export function SaveBar({ formId, dirty, saving, disabled = false, formError, on
   useUnsavedGuard(formId, dirty);
   useSaveShortcut(save, dirty && !saving && !disabled);
 
-  return (
+  const bar = (
     <div className="admin-savebar sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t border-border bg-card px-4 py-3">
       <Button type="button" onClick={save} disabled={!dirty || saving || disabled}>
         {saving ? "Saving…" : "Save"}
@@ -60,4 +64,5 @@ export function SaveBar({ formId, dirty, saving, disabled = false, formError, on
       )}
     </div>
   );
+  return target ? createPortal(bar,target) : bar;
 }

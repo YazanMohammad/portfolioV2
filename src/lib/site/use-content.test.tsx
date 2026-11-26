@@ -29,6 +29,13 @@ function setup() {
 beforeEach(() => { calls.length = 0; });
 
 describe("useSiteContent", () => {
+  it("reuses merged settings across unrelated renders",async()=>{
+    impl=()=>Promise.resolve(snapshot);const {wrapper}=setup();
+    const {result,rerender}=renderHook(()=>useSiteContent(),{wrapper});
+    await waitFor(()=>expect(result.current.source).toBe("api"));
+    const settings=result.current.content.settings;rerender();
+    expect(result.current.content.settings).toBe(settings);
+  });
   it("uses the API content", async () => {
     const api = { ...snapshot, profile: { ...snapshot.profile, name: "From API" } };
     impl = () => Promise.resolve(api);

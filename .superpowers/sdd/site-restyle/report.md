@@ -276,3 +276,74 @@ not duplicate new settings fields. Runtime profile data remains editable on Prof
 - Initial static HTML uses bundled snapshot settings; live overrides appear when `/api/content`
   loads. Deployment still requires the reviewed migration in the deployment process; this task was
   authorised to apply it only to TEST. No push, production migration or deployment was performed.
+
+## Admin redesign
+
+### Delivery and review fixes
+
+- Rebuilt the admin as a black work surface with Archivo headings/body, JetBrains Mono metadata,
+  saved-tone accent, accent focus rings and grouped Content / Site / Inbox navigation. Portalled
+  controls inherit the admin palette; public `.site-shell` styling remains independent. No dependency,
+  lockfile, minimumReleaseAge, production environment or CSP changes.
+- I1: shared `sanitizeOverrides` allowlists known valid stored copy/theme leaves. GET never exposes
+  malformed branches, and PUT sanitizes the preserved branch before strict input validation. Invalid
+  stored hue is dropped. Sanitizer lives outside the public settings module to keep it admin/API-only.
+- M1–M4: 64 KiB JSON-body cap; Look saves only non-default overrides and resets remove keys;
+  removed the always-Pass contrast list; public settings read runs inside Promise.all, falls back on
+  table/read failure, and logs one generic warning per function instance.
+- M5–M12: all 84 copy fields have checked human labels/location hints; effect labels explain each
+  toggle; Site text uses its own Type icon; section ordinals are aria-hidden without changing their
+  visible text; Look preview sits beside controls; error descriptions exist only when there is an
+  error; content/settings merging is memoized, Home consumes resolved copy, and layout navigation
+  reuses its resolved copy; removed the footer CSS double space; added stored-junk, prototype-key,
+  malformed-JSON and request-size API regressions.
+- Site text has group navigation with changed counts, search, per-field dots, field/group resets,
+  default placeholders, long-field textareas and near-limit counters. Look has a 44px range control
+  with the spectrum on its track, numeric hue/swatch, visual shape options, highlight word and a
+  real Hero + project + Footer preview. Previews are inert and aria-hidden, never iframes.
+- Dashboard adds shown/hidden project counts, unread messages, common-edit links and the real Hero.
+  Lists retain keyboard/menu reorder behavior and expose up/down buttons without drag handles,
+  visibility, project featured markers and available thumbnails. Failed local images are hidden in
+  lists and use the real project plate in the admin preview. Profile has the five requested groups.
+  Inbox retains two-pane list/detail, read/unread, archive/delete confirmation and Reply by email.
+- Dirty nav dots and Ctrl/Cmd+S use the existing unsaved guard. Profile/settings save controls occupy
+  a reserved shell footer below a scrolling main region, not an overlay. Drawer save controls remain
+  inside their modal. Mobile navigation is a drawer; forms stack and controls have 44px tap areas.
+
+### Verification
+
+- Final `pnpm test`: **1184 passed, 219 skipped, zero failed**. All existing behavioral admin tests
+  remain, with selectors updated where labels changed. Added tests cover junk/prototype GET/PUT,
+  invalid JSON/cap, missing-table fallback/log-once, dirty dot/shortcut, copy inventory/search/count/
+  reset/error references, sparse tone save/reset, live draft hue/toggle preview, missing-image
+  fallback, dashboard visibility counts, distinct icon and stable merged settings on re-render.
+  Existing inbox read/unread and retry/delete tests pass.
+- `pnpm test:db` ran **once**, only via the guarded TEST runner: **744 passed, one skipped**,
+  31 files. This comprises **218 database integration cases + 526 API unit cases**, not 744 DB-only
+  cases. No production migration, seed or query was run; no manual seed was needed for live checks.
+- `pnpm typecheck` and `pnpm build`: exit 0. Public entry `index-CnZRFeRk.js` **495.66 kB**,
+  gzip **150.95 kB** (previous settings delivery 495.33 kB); admin remains lazy. Admin CSS is separate.
+- Real Netlify TEST clone on 8890 / Vite 5174: fetched and checked out the implementation, preserving
+  clone-only port/browser edits. Temporary-password login succeeded. Updated Site text and tone,
+  saved, read back through authenticated GET, and verified the public heading and hue-200 accent
+  `#3abdff` in Chrome. `pnpm e2e`: **2 passed, zero failed, 36.8 seconds**, including the existing
+  project/contact/inbox round trip and the new settings/preview/public round trip.
+- Chrome audit at 1440 and 390: no horizontal overflow, zero iframe previews, zero old blue text,
+  Archivo body confirmed, and main-bottom equals save-footer-top (no overlap). Checked rendered
+  admin text across all nine authenticated pages: minimum contrast **7.30:1**, zero failing pairs.
+  Existing shared palette tests cover all 360 tones at >=4.5:1.
+- Captured and personally inspected every admin page, correcting preview name clipping, broken
+  local thumbnail/preview images, save-bar overlap, capture timing and drawer animation timing.
+  Final files under `C:/Users/Yzn/AppData/Local/hermes/cache/scratch/site-restyle-shots/`:
+  `admin-final-{dashboard,profile,projects,experience,education,skills,site-text,look,messages,login}-1440.png`,
+  `admin-{dashboard,look,site-text}-390.png`, `admin-{look,site-text}-bottom-{1440,390}.png`,
+  and `admin-drawer-390.png`. Baselines remain as `admin-before-*-1440.png`.
+  Machine evidence: `admin-audit.json`, `admin-contrast.json`; gate output in scratch
+  `admin-vitest.json`, `admin-test.log`, `admin-db.log`, `admin-build.log`, `admin-e2e.log`.
+- Restored settings to empty overrides and read back both admin/public defaults (hue 73). Smoke
+  project edits were restored and its contact message deleted. Stopped clone trees 1724 and 36472
+  with Windows taskkill /T /F; final blocking socket probes returned **10061** on 8890 and 5174,
+  both IPv4 and IPv6. Deleted the temporary plaintext password and removed its hash from clone .env;
+  active clone DB variables were privately verified equal to TEST bindings. No secrets printed.
+- No push or deployment. Nothing requested remains open; TEST image keys without local blob files
+  are handled truthfully by the admin's failure fallbacks rather than invented image content.

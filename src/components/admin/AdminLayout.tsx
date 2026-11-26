@@ -112,6 +112,7 @@ function Shell({ children }: { children: ReactNode }) {
         <main id="main" tabIndex={-1} className="admin-main flex-1 p-4 md:p-6">
           {children}
         </main>
+        <div id="admin-save-slot" className="admin-save-slot"/>
       </div>
     </div>
   );

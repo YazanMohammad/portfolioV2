@@ -17,7 +17,11 @@ it("Site text saves a field and shows Saved", async()=>{
  await screen.findByRole("button",{name:/Work ·/});fireEvent.click(screen.getByRole("button",{name:/Work ·/}));
  const field = await screen.findByLabelText("Work heading");
  expect(field).toHaveAttribute("placeholder","Selected work");
+ expect(field.getAttribute("aria-describedby")).toBe("work.heading-hint");
+ expect(document.getElementById("work.heading-hint")).toBeInTheDocument();
+ expect(document.getElementById("work.heading-error")).toBeNull();
  fireEvent.change(field,{target:{value:"My work"}});
+ expect(screen.getByRole("button",{name:"Save"}).closest(".admin-save-slot")).not.toBeNull();
  fireEvent.click(screen.getByRole("button",{name:"Save"}));
  await waitFor(()=>expect(apiSend).toHaveBeenCalledWith("PUT","/api/admin/settings",expect.objectContaining({copy:expect.objectContaining({work:expect.objectContaining({heading:"My work"})})})));
  expect(await screen.findByText("Saved")).toBeInTheDocument();
@@ -31,6 +35,12 @@ it("searches copy, counts changed fields and resets a group",async()=>{
  expect(screen.getByLabelText("Work heading changed")).toBeInTheDocument();
  fireEvent.click(screen.getByRole("button",{name:"Reset Work"}));
  expect(field).toHaveValue("");expect(screen.getByRole("button",{name:/Work · 0 changed/})).toBeInTheDocument();
+});
+it("Look preview falls back to the real project plate for an unavailable image",async()=>{
+ vi.mocked(apiGet).mockImplementation(async path=>path==='/api/content'?{...fallback,projects:fallback.projects.map((p,i)=>({...p,imageKey:i===0?'missing.png':null}))} as never:path.includes('summary')?{unreadCount:0} as never:settings as never);
+ const {container}=renderWithProviders(<AdminLayout><Look/></AdminLayout>);await screen.findByTestId('site-preview');
+ const image=container.querySelector('.project-frame img')!;expect(image).not.toBeNull();fireEvent.error(image);
+ await waitFor(()=>expect(container.querySelector('.project-frame img')).toBeNull());expect(container.querySelector('.type-plate')).not.toBeNull();
 });
 it("Look saves sparse changes and reset removes the tone override",async()=>{
  renderWithProviders(<AdminLayout><Look/></AdminLayout>);

@@ -183,7 +183,7 @@ export function ListEditor<T extends Row, I>({ config }: { config: CollectionCon
                   title={config.rowTitle(item)}
                   subtitle={config.rowSubtitle(item)}
                   featured={"featured" in item && Boolean(item.featured)}
-                  thumbnail={"imageKey" in item && typeof item.imageKey === "string" ? `/files/${encodeURIComponent(item.imageKey)}` : null}
+                  thumbnail={"imageKey" in item && typeof item.imageKey === "string" ? `/api/files/${encodeURIComponent(item.imageKey)}` : null}
                   isVisible={item.isVisible}
                   toFillIn={fillIn.has(item.id)}
                   isFirst={i === 0}

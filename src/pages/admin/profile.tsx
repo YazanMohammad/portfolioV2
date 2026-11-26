@@ -151,7 +151,7 @@ export default function AdminProfile() {
             <ImageDropZone form={form} keyName="photoKey" altName="photoAlt" label="Photo" />
             <FileField form={form} name="cvKey" label="CV" accept="pdf" />
           </Section>
-          <SaveBar
+          <SaveBar shell
             formId="profile-form"
             dirty={dirty}
             saving={save.isPending}

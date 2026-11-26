@@ -75,6 +75,11 @@ describe("AdminLayout", () => {
     expect(screen.getByRole("link", { name: "Messages" })).toBeInTheDocument();
   });
 
+  it("gives Site text its own icon",()=>{
+    renderWithProviders(<AdminLayout><p>Body</p></AdminLayout>,{path:"/admin/site-text"});
+    expect(screen.getByRole("link",{name:"Site text"}).querySelector("svg")).toHaveClass("lucide-type");
+    expect(screen.getByRole("link",{name:"Profile"}).querySelector("svg")).toHaveClass("lucide-user");
+  });
   it("marks the current page", () => {
     renderWithProviders(<AdminLayout><p>Body</p></AdminLayout>, { path: "/admin/projects" });
     expect(screen.getByRole("link", { name: "Projects" })).toHaveAttribute("aria-current", "page");

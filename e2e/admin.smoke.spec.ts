@@ -12,6 +12,30 @@ async function expectSummaryEventually(page: import("@playwright/test").Page, ur
   }).toPass({ timeout: 90_000, intervals: [3000] });
 }
 
+test("site text, tone and preview save through the new admin", async ({page})=>{
+ test.setTimeout(180_000);
+ await page.goto('/admin');await page.getByLabel('Password').fill(process.env.E2E_ADMIN_PASSWORD!);await page.getByLabel('Password').press('Enter');await expect(page).toHaveURL(/\/admin\/dashboard$/);
+ const original=await (await page.request.get('/api/admin/settings')).json();
+ const heading=`Smoke work ${Date.now()}`;
+ try {
+  await page.goto('/admin/site-text');await page.getByRole('searchbox',{name:'Find site text'}).fill('Work heading');
+  await page.getByLabel('Work heading',{exact:true}).fill(heading);
+  await expect(page.getByRole('button',{name:'Work · 1 changed'})).toBeVisible();
+  await expect(page.getByLabel('Site text has unsaved changes')).toBeVisible();
+  await page.keyboard.press('Control+S');await expect(page.getByText('Saved',{exact:true}).first()).toBeVisible();
+  await page.goto('/admin/look');const tone=page.getByRole('slider',{name:'Tone'});await tone.fill('200');
+  await expect(page.getByTestId('site-preview')).toHaveAttribute('data-hue','200');
+  await page.getByRole('checkbox',{name:/Hero sphere/}).uncheck();
+  await expect(page.getByTestId('site-preview')).toHaveAttribute('data-sphere','false');
+  await page.getByRole('button',{name:'Save',exact:true}).click();await expect(page.getByText('Saved',{exact:true}).first()).toBeVisible();
+  const saved=await (await page.request.get('/api/admin/settings')).json();expect(saved.copy.work.heading).toBe(heading);expect(saved.theme).toMatchObject({hue:200,sphere:false});expect(saved.theme).not.toHaveProperty('grid');
+  await expectSummaryEventually(page,'/',heading);await expect(page.locator('.site-shell')).toHaveCSS('--accent','#3abdff');
+ } finally {
+  const restored=await page.request.put('/api/admin/settings',{headers:{Origin:new URL(page.url()).origin},data:{copy:original.copy,theme:original.theme}});expect(restored.status()).toBe(200);
+  const readback=await (await page.request.get('/api/admin/settings')).json();expect(readback.copy).toEqual(original.copy);expect(readback.theme).toEqual(original.theme);
+ }
+});
+
 test("admin edits, public reflects, contact message round trip", async ({ page, browser }) => {
   test.setTimeout(240_000);
   const stamp = Date.now();

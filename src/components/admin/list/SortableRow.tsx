@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ArrowUp, ArrowDown, MoreHorizontal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,12 +30,13 @@ type Props = {
 };
 
 export function SortableRow(p: Props) {
+  const [failedImage,setFailedImage]=useState<string|null>(null);
   return (
     <li
       className="admin-list-row group relative flex min-h-11 items-center gap-2 border-b border-border bg-background px-2"
     >
       <div className="admin-reorder"><button type="button" aria-label={`Move ${p.title} up`} disabled={p.isFirst} onClick={p.onMoveUp}><ArrowUp size={14} aria-hidden="true"/></button><button type="button" aria-label={`Move ${p.title} down`} disabled={p.isLast} onClick={p.onMoveDown}><ArrowDown size={14} aria-hidden="true"/></button></div>
-      {p.thumbnail&&<img className="admin-list-thumb" src={p.thumbnail} alt=""/>}
+      {p.thumbnail&&failedImage!==p.thumbnail&&<img className="admin-list-thumb" src={p.thumbnail} alt="" onError={()=>setFailedImage(p.thumbnail??null)}/>}
       <button
         type="button"
         onClick={p.onOpen}
