@@ -34,11 +34,11 @@ const table: [string, string][] = [
 ];
 
 describe("App", () => {
-  it("route table matches contract", () => {
+  it("route table matches contract", async () => {
     for (const [path, id] of table) {
       window.history.pushState({}, "", path);
       render(<App />);
-      expect(screen.getByTestId(id)).toBeInTheDocument();
+      expect(await screen.findByTestId(id)).toBeInTheDocument();
       cleanup();
     }
   });

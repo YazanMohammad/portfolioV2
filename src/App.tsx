@@ -1,20 +1,20 @@
-import type { ComponentType, ReactNode } from "react";
+import { lazy, Suspense, type ComponentType, type ReactNode } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Switch, Route } from "wouter";
-import { RequireAdmin } from "@/components/admin/RequireAdmin";
-import { AdminLayout } from "@/components/admin/AdminLayout";
+const RequireAdmin = lazy(() => import("@/components/admin/RequireAdmin").then(module => ({ default: module.RequireAdmin })));
+const AdminLayout = lazy(() => import("@/components/admin/AdminLayout").then(module => ({ default: module.AdminLayout })));
 import { makeQueryClient } from "@/lib/admin/queries";
 import Home from "@/pages/site/Home";
 import NotFound from "@/pages/site/NotFound";
 import Project from "@/pages/site/Project";
-import Dashboard from "@/pages/admin/dashboard";
-import AdminLogin from "@/pages/admin/login";
-import Projects from "@/pages/admin/projects";
-import Skills from "@/pages/admin/skills";
-import Education from "@/pages/admin/education";
-import Experience from "@/pages/admin/experience";
-import Messages from "@/pages/admin/messages";
-import Profile from "@/pages/admin/profile";
+const Dashboard = lazy(() => import("@/pages/admin/dashboard"));
+const AdminLogin = lazy(() => import("@/pages/admin/login"));
+const Projects = lazy(() => import("@/pages/admin/projects"));
+const Skills = lazy(() => import("@/pages/admin/skills"));
+const Education = lazy(() => import("@/pages/admin/education"));
+const Experience = lazy(() => import("@/pages/admin/experience"));
+const Messages = lazy(() => import("@/pages/admin/messages"));
+const Profile = lazy(() => import("@/pages/admin/profile"));
 
 // One client for the whole app: site and admin share the cache and the admin 401 handler
 // (it only acts on 401s; public endpoints never return one).
@@ -33,6 +33,7 @@ function AdminRoute({ page: Page }: { page: ComponentType }): ReactNode {
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      <Suspense fallback={<p role="status">Loading…</p>}>
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/projects/:slug" component={Project} />
@@ -46,6 +47,7 @@ export default function App() {
         <Route path="/admin/messages"><AdminRoute page={Messages} /></Route>
         <Route><NotFound /></Route>
       </Switch>
+      </Suspense>
     </QueryClientProvider>
   );
 }
